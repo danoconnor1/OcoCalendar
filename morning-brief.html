@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morning Brief - Saturday, August 8</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 28px;
+        }
+        
+        .section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #667eea;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+        
+        .weather-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .weather-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+        
+        .weather-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #222;
+            margin: 8px 0;
+        }
+        
+        .weather-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .daylight-info {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .daylight-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .daylight-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .daylight-label {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .todo-list {
+            background: #fafbfc;
+            border-radius: 12px;
+            padding: 4px 0;
+            border: 1px solid #e9ecef;
+        }
+        
+        .todo-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+        
+        .todo-item:hover {
+            background: #fff;
+        }
+        
+        .todo-item input[type="checkbox"] {
+            margin-top: 3px;
+            cursor: pointer;
+            accent-color: #667eea;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .todo-text {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+            word-break: break-word;
+        }
+        
+        .todo-item input[type="checkbox"]:checked + .todo-text {
+            color: #999;
+            text-decoration: line-through;
+        }
+        
+        .add-todo {
+            padding: 14px 16px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .add-todo input {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .add-todo button {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+        
+        .add-todo button:hover {
+            background: #764ba2;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            color: #667eea;
+            font-size: 20px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-btn:hover {
+            color: #333;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            margin-top: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .weather-card {
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .weather-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+        
+        .hourly-temps {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 230px;
+            gap: 16px;
+            padding: 0 10px;
+        }
+        
+        .hour-bar {
+            flex: 1;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            min-height: 10px;
+            transition: all 0.2s;
+        }
+        
+        .hour-bar:hover {
+            opacity: 0.8;
+        }
+        
+        .hour-label {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: #666;
+            white-space: nowrap;
+            line-height: 1.6;
+            text-align: center;
+        }
+        
+        .temp-label {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .preset-todos {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .preset-btn {
+            background: #f0f4ff;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        
+        .preset-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .empty-state {
+            padding: 20px 16px;
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            font-style: italic;
+        }
+        
+        .focus-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f0f4ff;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin: 8px 12px;
+            gap: 12px;
+        }
+        
+        .focus-pill.completed {
+            background: #f8f9fa;
+            border-color: #ccc;
+        }
+        
+        .focus-pill-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+        
+        .focus-pill input[type="checkbox"] {
+            cursor: pointer;
+            accent-color: #667eea;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .focus-pill-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .focus-pill.completed .focus-pill-text {
+            color: #999;
+            text-decoration: line-through;
+            font-weight: 400;
+        }
+        
+        .focus-pill-remove {
+            background: none;
+            border: none;
+            color: #999;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 4px;
+            line-height: 1;
+        }
+        
+        .focus-pill-remove:hover {
+            color: #e74c3c;
+        }
+        
+        .footer {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Good Morning! ☀️</h1>
+            <p>Saturday, August 8, 2026</p>
+        </div>
+        
+        <div class="content">
+            <!-- Weather Section -->
+            <div class="section">
+                <div class="section-title">Weather & Daylight</div>
+                <div class="weather-grid">
+                    <div class="weather-card" onclick="openWeatherModal()">
+                        <div class="weather-label">Temperature</div>
+                        <div class="weather-value">88°F</div>
+                        <div class="weather-label">High • Click for hourly →</div>
+                    </div>
+                    <div class="weather-card">
+                        <div class="weather-label">Conditions</div>
+                        <div class="weather-value">Partly Cloudy</div>
+                        <div class="weather-label">Expected</div>
+                    </div>
+                </div>
+                <div class="daylight-info">
+                    <div class="daylight-row">
+                        <span class="daylight-label">🌅 Sunrise:</span>
+                        <span>5:58 AM</span>
+                    </div>
+                    <div class="daylight-row">
+                        <span class="daylight-label">🌇 Sunset:</span>
+                        <span>8:10 PM</span>
+                    </div>
+                    <div class="daylight-row">
+                        <span class="daylight-label">☀️ Daylight:</span>
+                        <span>14h 12m</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- To-Do Section -->
+            <div class="section">
+                <div class="section-title">Today's Focus</div>
+                <div class="todo-list" id="todoList">
+                    <div class="empty-state" id="emptyState">No tasks yet — add one below</div>
+                </div>
+                <div class="add-todo">
+                    <input type="text" id="newTodoInput" placeholder="Add a custom task...">
+                    <button onclick="addTodo()">Add</button>
+                </div>
+                
+                <div class="section-title" style="margin-top: 24px;">Quick Add</div>
+                <div class="preset-todos">
+                    <button class="preset-btn" onclick="quickAddTodo('Gym')">🏋️ Gym</button>
+                    <button class="preset-btn" onclick="quickAddTodo('Reading')">📚 Reading</button>
+                    <button class="preset-btn" onclick="quickAddTodo('Studying')">📖 Studying</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            Use this brief to plan your day. Check off tasks as you complete them.
+        </div>
+    </div>
+    
+    <!-- Weather Modal -->
+    <div id="weatherModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Hourly Temperature - August 8</h2>
+                <button class="close-btn" onclick="closeWeatherModal()">&times;</button>
+            </div>
+            <div class="chart-container">
+                <div class="hourly-temps" id="hourlyChart"></div>
+            </div>
+            <div style="margin-top: 40px; padding: 15px; background: #f0f4ff; border-radius: 8px;">
+                <p style="margin: 0; font-size: 13px; color: #333;">
+                    <strong>Low:</strong> 74°F | <strong>High:</strong> 88°F | <strong>Chance of rain:</strong> 30%
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Temperature data for August 8, 2026 (every 3 hours)
+        const hourlyData = [
+            { time: '12 AM', temp: 74, precip: 10 },
+            { time: '3 AM', temp: 71, precip: 5 },
+            { time: '6 AM', temp: 70, precip: 5 },
+            { time: '9 AM', temp: 80, precip: 10 },
+            { time: '12 PM', temp: 87, precip: 20 },
+            { time: '3 PM', temp: 87, precip: 30 },
+            { time: '6 PM', temp: 81, precip: 25 },
+            { time: '9 PM', temp: 76, precip: 15 }
+        ];
+        
+        function renderHourlyChart() {
+            const chart = document.getElementById('hourlyChart');
+            chart.innerHTML = '';
+            
+            const maxTemp = Math.max(...hourlyData.map(d => d.temp));
+            const minTemp = Math.min(...hourlyData.map(d => d.temp));
+            const tempRange = maxTemp - minTemp;
+            
+            hourlyData.forEach((data, index) => {
+                const height = ((data.temp - minTemp) / tempRange) * 100;
+                const bar = document.createElement('div');
+                bar.className = 'hour-bar';
+                bar.style.height = (20 + height * 0.8) + '%';
+                bar.innerHTML = `
+                    <div class="temp-label">${data.temp}°</div>
+                    <div class="hour-label">${data.time}<br>💧${data.precip}%</div>
+                `;
+                chart.appendChild(bar);
+            });
+        }
+        
+        function openWeatherModal() {
+            document.getElementById('weatherModal').style.display = 'block';
+            renderHourlyChart();
+        }
+        
+        function closeWeatherModal() {
+            document.getElementById('weatherModal').style.display = 'none';
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('weatherModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // Simple to-do management, persisted via localStorage.
+        // This works reliably once the page is hosted on its own domain (e.g. GitHub Pages) —
+        // it's only restricted inside the claude.ai artifact sandbox.
+        const TODO_KEY = 'morning-brief-todos';
+        let todos = [];
+        
+        function loadTodos() {
+            try {
+                const saved = localStorage.getItem(TODO_KEY);
+                todos = saved ? JSON.parse(saved) : [];
+            } catch (err) {
+                console.warn('Could not load saved todos:', err);
+                todos = [];
+            }
+            renderTodos();
+        }
+        
+        function saveTodos() {
+            try {
+                localStorage.setItem(TODO_KEY, JSON.stringify(todos));
+            } catch (err) {
+                console.warn('Could not save todos:', err);
+            }
+        }
+        
+        function renderTodos() {
+            const list = document.getElementById('todoList');
+            
+            if (todos.length === 0) {
+                list.innerHTML = '<div class="empty-state" id="emptyState">No tasks yet — add one below</div>';
+            } else {
+                list.innerHTML = todos.map(todo => `
+                    <div class="focus-pill ${todo.completed ? 'completed' : ''}" id="${todo.id}">
+                        <div class="focus-pill-left">
+                            <input type="checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleFocus('${todo.id}')">
+                            <span class="focus-pill-text">${escapeHtml(todo.text)}</span>
+                        </div>
+                        <button class="focus-pill-remove" onclick="removeFocus('${todo.id}')">&times;</button>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        function addTodo() {
+            const input = document.getElementById('newTodoInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            addToFocus(text);
+            input.value = '';
+            input.focus();
+        }
+        
+        function quickAddTodo(text) {
+            addToFocus(text);
+        }
+        
+        function addToFocus(text) {
+            const id = 'todo-' + Date.now();
+            todos.push({ id, text, completed: false });
+            renderTodos();
+            saveTodos();
+        }
+        
+        function toggleFocus(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) todo.completed = !todo.completed;
+            renderTodos();
+            saveTodos();
+        }
+        
+        function removeFocus(id) {
+            todos = todos.filter(t => t.id !== id);
+            renderTodos();
+            saveTodos();
+        }
+        
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+        
+        // Allow Enter key to add todo
+        document.getElementById('newTodoInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTodo();
+        });
+        
+        // Load saved tasks (or start empty) when the page opens
+        loadTodos();
+    </script>
+</body>
+</html>
