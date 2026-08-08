@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-title" content="OcoCalendar">
     <link rel="apple-touch-icon" href="assets/oco-calendar-icon-option-2-180.png">
     <title>OcoCalendar</title>
@@ -418,20 +418,6 @@
 
         .scheduling-hint.view-hidden {
             display: none;
-        }
-
-        @media (max-width: 768px) {
-            .app-shell.brief-layout {
-                flex-direction: column;
-                max-width: 600px;
-                height: calc(100vh - 40px);
-                min-height: calc(100vh - 40px);
-            }
-
-            .hourly-panel {
-                flex: 1;
-                min-height: 0;
-            }
         }
 
         .header {
@@ -1721,15 +1707,355 @@
         }
 
         @media (max-width: 768px) {
+            :root {
+                --slot-height: 44px;
+                --hour-height: 88px;
+            }
+
+            body {
+                padding: 10px;
+                padding-top: max(10px, env(safe-area-inset-top));
+                padding-bottom: max(10px, env(safe-area-inset-bottom));
+                padding-left: max(10px, env(safe-area-inset-left));
+                padding-right: max(10px, env(safe-area-inset-right));
+                align-items: stretch;
+                background-attachment: scroll;
+            }
+
+            .theme-toggle {
+                top: max(10px, env(safe-area-inset-top));
+                right: max(10px, env(safe-area-inset-right));
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+
+            .app-wrapper {
+                max-width: 100%;
+                gap: 8px;
+            }
+
+            .app-tabs {
+                width: 100%;
+            }
+
+            .app-tab {
+                flex: 1;
+                padding: 12px 16px;
+                font-size: 15px;
+            }
+
+            .app-shell,
+            .app-shell.brief-layout {
+                flex-direction: column;
+                max-width: 100%;
+                height: auto;
+                min-height: 0;
+                gap: 12px;
+            }
+
+            .app-shell.brief-layout .brief-column {
+                flex: none;
+                min-height: 0;
+            }
+
+            .app-shell.brief-layout .container.brief-mode {
+                flex: none;
+                min-height: 0;
+            }
+
+            .app-shell.brief-layout .container.brief-mode .content {
+                overflow: visible;
+                flex: none;
+            }
+
+            .container,
+            .container.brief-mode {
+                max-width: 100%;
+                border-radius: var(--radius-md);
+            }
+
+            .brief-column {
+                width: 100%;
+            }
+
+            .hourly-panel {
+                flex: none;
+                width: 100%;
+                min-height: 380px;
+                max-height: 70vh;
+            }
+
+            .hourly-panel-header {
+                padding: 16px;
+            }
+
+            .hourly-panel-header h2 {
+                font-size: 18px;
+            }
+
+            .hourly-grid {
+                padding: 0 8px;
+            }
+
+            .hourly-layout {
+                grid-template-columns: 44px 1fr;
+            }
+
+            .hourly-label {
+                font-size: 10px;
+                padding: 4px 6px 0 0;
+            }
+
+            .content {
+                padding: 16px;
+            }
+
+            .header {
+                padding: 18px 14px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .header-day h1 {
+                font-size: 17px;
+                line-height: 1.3;
+                padding: 0 72px;
+            }
+
+            .back-btn {
+                left: 10px;
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+            .header-nav {
+                gap: 10px;
+            }
+
+            .nav-btn {
+                width: 40px;
+                height: 40px;
+            }
+
+            .weather-card {
+                padding: 14px;
+            }
+
+            .weather-summary {
+                gap: 12px;
+            }
+
+            .weather-temp-value {
+                font-size: 20px;
+            }
+
+            .weather-value-sm {
+                font-size: 15px;
+            }
+
+            .weather-condition {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .daylight-info {
+                font-size: 13px;
+                padding: 12px;
+            }
+
+            .section {
+                margin-bottom: 20px;
+            }
+
+            .focus-pill {
+                margin: 6px 8px;
+                padding: 10px 12px;
+                gap: 8px;
+            }
+
+            .focus-pill-text {
+                font-size: 13px;
+            }
+
+            .preset-btn {
+                flex: 1 1 calc(50% - 5px);
+                min-width: 0;
+                text-align: center;
+                padding: 10px 12px;
+            }
+
+            .add-todo {
+                padding: 12px;
+                flex-wrap: wrap;
+            }
+
+            .add-todo button {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+
+            .add-todo input,
+            .form-field input,
+            .form-field select {
+                font-size: 16px;
+            }
+
+            .footer {
+                padding: 12px 16px;
+                font-size: 11px;
+                line-height: 1.5;
+            }
+
+            .weekday-row,
+            .calendar-grid {
+                gap: 3px;
+            }
+
+            .calendar-day {
+                font-size: 12px;
+                border-radius: 8px;
+            }
+
+            .weekday-label {
+                font-size: 10px;
+                padding: 2px 0;
+            }
+
+            .modal-content {
+                margin: 10px auto;
+                padding: 20px 16px;
+                width: calc(100% - 12px);
+                max-width: none;
+                max-height: calc(100vh - 20px);
+                max-height: calc(100dvh - 20px);
+            }
+
+            #weatherModal .modal-content {
+                width: calc(100% - 8px);
+            }
+
+            .modal-header h2 {
+                font-size: 17px;
+            }
+
+            .modal-summary {
+                margin-top: 24px;
+            }
+
+            .modal-summary p {
+                font-size: 12px;
+                line-height: 1.6;
+            }
+
+            .hour-column {
+                min-width: 68px;
+            }
+
             .library-shell {
                 flex-direction: column;
                 height: auto;
-                min-height: calc(100vh - 100px);
+                min-height: calc(100vh - 120px);
+                min-height: calc(100dvh - 120px);
+                gap: 12px;
             }
 
             .library-sidebar {
                 width: 100%;
-                max-height: 180px;
+                max-height: none;
+            }
+
+            .library-book-list {
+                display: flex;
+                flex-direction: row;
+                overflow-x: auto;
+                overflow-y: hidden;
+                gap: 8px;
+                padding: 8px;
+                -webkit-overflow-scrolling: touch;
+                scroll-snap-type: x proximity;
+            }
+
+            .library-book-list .empty-state {
+                flex: 1;
+                min-width: 100%;
+            }
+
+            .library-book-item {
+                flex: 0 0 168px;
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 12px;
+                border: 1px solid var(--border-color);
+                background: var(--bg-surface);
+                scroll-snap-align: start;
+            }
+
+            .library-book-complete-check {
+                top: 8px;
+                right: 8px;
+                transform: none;
+            }
+
+            .library-book-info {
+                padding-right: 16px;
+            }
+
+            .library-main {
+                min-height: 420px;
+            }
+
+            .library-main .content {
+                padding: 16px;
+            }
+
+            .reading-icon {
+                font-size: 20px;
+            }
+
+            .reading-icon-placeholder {
+                font-size: 20px;
+            }
+
+            .library-day-num {
+                top: 4px;
+                left: 5px;
+                font-size: 11px;
+            }
+
+            .library-sidebar-header h2 {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .weather-summary {
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .weather-divider {
+                width: 100%;
+                height: 1px;
+            }
+
+            .weather-stat {
+                width: 100%;
+            }
+
+            .preset-btn {
+                flex: 1 1 100%;
+            }
+
+            .hourly-temps {
+                min-width: 640px;
+            }
+
+            #weatherModal .chart-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
             }
         }
     </style>
