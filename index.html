@@ -3,202 +3,679 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Morning Brief - Saturday, August 8</title>
+    <meta name="apple-mobile-web-app-title" content="OcoCalendar">
+    <link rel="apple-touch-icon" href="assets/oco-calendar-icon-option-2-180.png">
+    <title>OcoCalendar</title>
+    <script>
+        (function () {
+            const theme = localStorage.getItem('oco-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
+        :root {
+            --font-body: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --hour-height: 112px;
+            --slot-height: 56px;
+        }
+
+        [data-theme="dark"] {
+            --color-accent: #ff2d95;
+            --color-accent-2: #00f0ff;
+            --color-accent-3: #b829ff;
+            --color-accent-hover: #ff5cb3;
+            --color-success: #39ff14;
+            --bg-page-image: linear-gradient(rgba(4, 0, 18, 0.15), rgba(4, 0, 18, 0.45)), url('assets/synthwave-bg.png') center/cover no-repeat fixed;
+            --bg-card: rgba(8, 5, 28, 0.9);
+            --bg-header: linear-gradient(135deg, rgba(184, 41, 255, 0.55) 0%, rgba(255, 45, 149, 0.45) 50%, rgba(0, 180, 220, 0.35) 100%);
+            --bg-surface: rgba(0, 240, 255, 0.06);
+            --bg-surface-hover: rgba(255, 45, 149, 0.12);
+            --bg-muted: rgba(255, 255, 255, 0.04);
+            --bg-daylight: rgba(0, 240, 255, 0.08);
+            --bg-input: rgba(255, 255, 255, 0.06);
+            --bg-modal-overlay: rgba(0, 0, 0, 0.75);
+            --bg-modal: rgba(12, 8, 32, 0.96);
+            --bg-chart: rgba(0, 0, 0, 0.35);
+            --bg-info-box: rgba(255, 45, 149, 0.12);
+            --border-color: rgba(0, 240, 255, 0.22);
+            --border-accent: rgba(255, 45, 149, 0.45);
+            --text-primary: #f5f0ff;
+            --text-secondary: rgba(245, 240, 255, 0.75);
+            --text-muted: rgba(245, 240, 255, 0.45);
+            --text-on-accent: #ffffff;
+            --text-value: #ffffff;
+            --shadow-card: 0 0 50px rgba(255, 45, 149, 0.18), 0 20px 60px rgba(0, 0, 0, 0.55);
+            --shadow-glow: 0 0 20px rgba(0, 240, 255, 0.15);
+            --header-btn-bg: rgba(255, 255, 255, 0.12);
+            --header-btn-bg-hover: rgba(255, 255, 255, 0.22);
+            --focus-pill-bg: rgba(255, 45, 149, 0.1);
+            --focus-pill-bg-alt: rgba(0, 240, 255, 0.08);
+            --focus-pill-border: rgba(255, 45, 149, 0.55);
+            --focus-pill-border-alt: rgba(0, 240, 255, 0.55);
+            --focus-pill-completed-bg: rgba(255, 45, 149, 0.04);
+            --focus-pill-completed-bg-alt: rgba(0, 240, 255, 0.04);
+            --focus-pill-completed-border: rgba(255, 45, 149, 0.2);
+            --focus-pill-completed-border-alt: rgba(0, 240, 255, 0.2);
+            --chart-bar: linear-gradient(180deg, #00f0ff 0%, #ff2d95 100%);
+            --today-bg: linear-gradient(135deg, #ff2d95, #b829ff);
+            --today-bg-hover: linear-gradient(135deg, #ff5cb3, #c44dff);
+            --theme-toggle-bg: rgba(8, 5, 28, 0.85);
+            --theme-toggle-border: rgba(0, 240, 255, 0.4);
+        }
+
+        [data-theme="light"] {
+            --color-accent: #c026d3;
+            --color-accent-2: #0891b2;
+            --color-accent-3: #9333ea;
+            --color-accent-hover: #a21caf;
+            --color-success: #16a34a;
+            --bg-page-image: linear-gradient(180deg, #fde2f3 0%, #e9c6ff 35%, #ffc8e8 65%, #ffd9a0 100%);
+            --bg-card: rgba(255, 255, 255, 0.92);
+            --bg-header: linear-gradient(135deg, rgba(192, 38, 211, 0.85) 0%, rgba(255, 45, 149, 0.75) 50%, rgba(8, 145, 178, 0.7) 100%);
+            --bg-surface: rgba(192, 38, 211, 0.06);
+            --bg-surface-hover: rgba(192, 38, 211, 0.12);
+            --bg-muted: rgba(192, 38, 211, 0.04);
+            --bg-daylight: rgba(192, 38, 211, 0.08);
+            --bg-input: #ffffff;
+            --bg-modal-overlay: rgba(30, 10, 50, 0.45);
+            --bg-modal: rgba(255, 255, 255, 0.98);
+            --bg-chart: rgba(192, 38, 211, 0.06);
+            --bg-info-box: rgba(192, 38, 211, 0.1);
+            --border-color: rgba(192, 38, 211, 0.18);
+            --border-accent: rgba(192, 38, 211, 0.35);
+            --text-primary: #1a0a24;
+            --text-secondary: #4a3058;
+            --text-muted: #8b7298;
+            --text-on-accent: #ffffff;
+            --text-value: #1a0a24;
+            --shadow-card: 0 0 40px rgba(192, 38, 211, 0.12), 0 20px 50px rgba(100, 50, 130, 0.15);
+            --shadow-glow: 0 4px 20px rgba(192, 38, 211, 0.1);
+            --header-btn-bg: rgba(255, 255, 255, 0.2);
+            --header-btn-bg-hover: rgba(255, 255, 255, 0.32);
+            --focus-pill-bg: rgba(192, 38, 211, 0.08);
+            --focus-pill-bg-alt: rgba(8, 145, 178, 0.08);
+            --focus-pill-border: rgba(192, 38, 211, 0.45);
+            --focus-pill-border-alt: rgba(8, 145, 178, 0.45);
+            --focus-pill-completed-bg: rgba(192, 38, 211, 0.04);
+            --focus-pill-completed-bg-alt: rgba(8, 145, 178, 0.04);
+            --focus-pill-completed-border: rgba(192, 38, 211, 0.2);
+            --focus-pill-completed-border-alt: rgba(8, 145, 178, 0.2);
+            --chart-bar: linear-gradient(180deg, #0891b2 0%, #c026d3 100%);
+            --today-bg: linear-gradient(135deg, #c026d3, #9333ea);
+            --today-bg-hover: linear-gradient(135deg, #a21caf, #7e22ce);
+            --theme-toggle-bg: rgba(255, 255, 255, 0.9);
+            --theme-toggle-border: rgba(192, 38, 211, 0.35);
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, var(--font-body);
+            background: var(--bg-page-image);
+            background-attachment: fixed;
             min-height: 100vh;
             padding: 20px;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
+            transition: background 0.4s ease;
         }
-        
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 900;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid var(--theme-toggle-border);
+            background: var(--theme-toggle-bg);
+            backdrop-filter: blur(10px);
+            color: var(--color-accent);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-glow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 24px rgba(255, 45, 149, 0.3);
+        }
+
         .container {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 600px;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            max-width: 720px;
             width: 100%;
             overflow: hidden;
+            transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
         }
-        
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px 20px;
+
+        .container.brief-mode {
+            max-width: 600px;
+        }
+
+        .app-shell {
+            position: relative;
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .app-shell.brief-layout {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            max-width: 1200px;
+            align-items: stretch;
+            height: calc(100vh - 40px);
+            min-height: calc(100vh - 40px);
+        }
+
+        .brief-column {
+            width: 100%;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-shell.brief-layout .brief-column {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-shell.brief-layout .container.brief-mode {
+            max-width: none;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .app-shell.brief-layout .container.brief-mode .content {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .hourly-panel {
+            flex: 1;
+            min-width: 0;
+            min-height: 0;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .hourly-panel.view-hidden {
+            display: none;
+        }
+
+        .hourly-panel-header {
+            background: var(--bg-header);
+            color: var(--text-on-accent);
+            padding: 20px;
             text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
         }
-        
-        .header h1 {
-            font-size: 28px;
-            margin-bottom: 8px;
+
+        .hourly-panel-header h2 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .hourly-panel-header p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .hourly-grid {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 0 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hourly-layout {
+            display: grid;
+            grid-template-columns: 64px 1fr;
+            min-height: calc(var(--slot-height) * 48);
+        }
+
+        .hourly-labels {
+            display: grid;
+            grid-template-rows: repeat(24, calc(var(--slot-height) * 2));
+        }
+
+        .hourly-label {
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-end;
+            padding: 4px 10px 0 0;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .hourly-label:first-child {
+            border-top: none;
+        }
+
+        .hourly-label.current-hour {
+            color: var(--color-accent);
             font-weight: 700;
         }
-        
+
+        .hourly-track {
+            position: relative;
+            height: calc(var(--slot-height) * 48);
+        }
+
+        .hourly-track.schedule-drag-active .hourly-events {
+            pointer-events: none;
+        }
+
+        .hourly-track.schedule-drag-active .focus-pill-calendar.dragging {
+            opacity: 0.35;
+        }
+
+        .hourly-slots {
+            display: grid;
+            grid-template-rows: repeat(48, var(--slot-height));
+            height: calc(var(--slot-height) * 48);
+        }
+
+        .hour-slot {
+            min-height: var(--slot-height);
+        }
+
+        .hour-slot.full-hour {
+            border-top: 1px solid var(--border-color);
+        }
+
+        .hour-slot.half-hour {
+            border-top: 1px dotted var(--border-color);
+        }
+
+        .hour-slot:first-child {
+            border-top: none;
+        }
+
+        .hour-slot.drag-over {
+            background: var(--bg-surface-hover);
+        }
+
+        .hour-slot.scheduling-target {
+            cursor: pointer;
+        }
+
+        .hour-slot.scheduling-target:hover {
+            background: var(--bg-surface-hover);
+        }
+
+        .hourly-events {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: calc(var(--slot-height) * 48);
+            pointer-events: none;
+        }
+
+        .focus-pill.focus-pill-calendar {
+            position: absolute;
+            margin: 0;
+            pointer-events: auto;
+            overflow: hidden;
+            align-items: flex-start;
+            right: auto;
+        }
+
+        .focus-pill-resize {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 10px;
+            cursor: ns-resize;
+            flex-shrink: 0;
+            z-index: 2;
+        }
+
+        .focus-pill-resize-top {
+            top: 0;
+        }
+
+        .focus-pill-resize-bottom {
+            bottom: 0;
+        }
+
+        .focus-pill-resize::after {
+            content: '';
+            display: block;
+            width: 28px;
+            height: 3px;
+            background: currentColor;
+            opacity: 0.35;
+            border-radius: 2px;
+            margin: 4px auto 0;
+        }
+
+        .focus-pill-resize-top::after {
+            margin: 3px auto 0;
+        }
+
+        .focus-pill-resize-bottom::after {
+            margin: 3px auto 0;
+        }
+
+        .focus-pill-resize:hover::after {
+            opacity: 0.65;
+        }
+
+        .focus-pill.dragging {
+            opacity: 0.45;
+        }
+
+        .focus-pill.scheduling-pick {
+            outline: 2px solid var(--color-accent-2);
+            outline-offset: 2px;
+        }
+
+        .scheduling-hint {
+            font-size: 12px;
+            color: var(--color-accent-2);
+            text-align: center;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .scheduling-hint.view-hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .app-shell.brief-layout {
+                flex-direction: column;
+                max-width: 600px;
+                height: calc(100vh - 40px);
+                min-height: calc(100vh - 40px);
+            }
+
+            .hourly-panel {
+                flex: 1;
+                min-height: 0;
+            }
+        }
+
+        .header {
+            background: var(--bg-header);
+            color: var(--text-on-accent);
+            padding: 24px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        #briefHeader:not(.view-hidden) {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        #briefHeader h1,
+        #briefHeader p {
+            width: 100%;
+            text-align: center;
+        }
+
+        #briefHeader .header-link-btn {
+            align-self: center;
+        }
+
+        .schedule-badge {
+            font-size: 11px;
+            opacity: 0.75;
+            font-weight: 400;
+            margin-left: 6px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
         .header p {
             font-size: 14px;
             opacity: 0.9;
         }
-        
-        .content {
-            padding: 30px;
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 8px;
         }
-        
+
+        .nav-btn {
+            background: var(--header-btn-bg);
+            border: none;
+            color: var(--text-on-accent);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: var(--header-btn-bg-hover);
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--header-btn-bg);
+            border: none;
+            color: var(--text-on-accent);
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: inherit;
+        }
+
+        .back-btn:hover {
+            background: var(--header-btn-bg-hover);
+        }
+
+        .header-day {
+            position: relative;
+        }
+
+        .header-link-btn {
+            margin-top: 12px;
+            background: var(--header-btn-bg);
+            border: none;
+            color: var(--text-on-accent);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: inherit;
+        }
+
+        .header-link-btn:hover {
+            background: var(--header-btn-bg-hover);
+        }
+
         .section {
             margin-bottom: 28px;
         }
-        
+
         .section:last-child {
             margin-bottom: 0;
         }
-        
-        .section-title {
-            font-size: 13px;
-            font-weight: 600;
-            color: #667eea;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 12px;
-        }
-        
-        .weather-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
+
+        .weather-card {
+            background: var(--bg-surface);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
             margin-bottom: 16px;
         }
-        
-        .weather-card {
-            background: #f8f9fa;
-            border-radius: 12px;
-            padding: 16px;
-            text-align: center;
-            border: 1px solid #e9ecef;
+
+        .weather-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-accent);
+            box-shadow: var(--shadow-glow);
         }
-        
+
+        .weather-summary {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .weather-stat {
+            flex: 1;
+            text-align: center;
+        }
+
+        .weather-divider {
+            width: 1px;
+            align-self: stretch;
+            background: var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .weather-footnote {
+            text-align: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .weather-value-sm {
+            font-size: 18px;
+        }
+
+        .weather-condition {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .weather-condition-emoji {
+            font-size: 20px;
+            line-height: 1;
+        }
+
         .weather-value {
             font-size: 24px;
             font-weight: 700;
-            color: #222;
+            color: var(--text-value);
             margin: 8px 0;
         }
-        
+
+        .weather-temps {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin: 8px 0;
+        }
+
+        .weather-temp-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .weather-temp-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-value);
+            line-height: 1.1;
+        }
+
+        .weather-temp-tag {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
         .weather-label {
             font-size: 12px;
-            color: #666;
+            color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        
+
         .daylight-info {
-            background: #f0f4ff;
-            border-left: 4px solid #667eea;
+            background: var(--bg-daylight);
+            border-left: 4px solid var(--color-accent-2);
             padding: 14px;
-            border-radius: 8px;
+            border-radius: var(--radius-sm);
             font-size: 14px;
-            color: #333;
+            color: var(--text-primary);
         }
-        
+
         .daylight-row {
             display: flex;
             justify-content: space-between;
             margin-bottom: 8px;
         }
-        
+
         .daylight-row:last-child {
             margin-bottom: 0;
         }
-        
+
         .daylight-label {
             font-weight: 600;
-            color: #667eea;
+            color: var(--color-accent-2);
         }
-        
-        .todo-list {
-            background: #fafbfc;
-            border-radius: 12px;
-            padding: 4px 0;
-            border: 1px solid #e9ecef;
-        }
-        
-        .todo-item {
-            padding: 14px 16px;
-            border-bottom: 1px solid #e9ecef;
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        
-        .todo-item:last-child {
-            border-bottom: none;
-        }
-        
-        .todo-item:hover {
-            background: #fff;
-        }
-        
-        .todo-item input[type="checkbox"] {
-            margin-top: 3px;
-            cursor: pointer;
-            accent-color: #667eea;
-            width: 18px;
-            height: 18px;
-        }
-        
-        .todo-text {
-            flex: 1;
-            font-size: 14px;
-            color: #333;
-            word-break: break-word;
-        }
-        
-        .todo-item input[type="checkbox"]:checked + .todo-text {
-            color: #999;
-            text-decoration: line-through;
-        }
-        
-        .add-todo {
-            padding: 14px 16px;
-            border-top: 1px solid #e9ecef;
-            display: flex;
-            gap: 10px;
-        }
-        
-        .add-todo input {
-            flex: 1;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            padding: 8px 12px;
-            font-size: 14px;
-            font-family: inherit;
-        }
-        
-        .add-todo button {
-            background: #667eea;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            padding: 8px 16px;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 12px;
-            transition: background 0.2s;
-        }
-        
-        .add-todo button:hover {
-            background: #764ba2;
-        }
-        
+
         .modal {
             display: none;
             position: fixed;
@@ -207,48 +684,62 @@
             top: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
+            background-color: var(--bg-modal-overlay);
             animation: fadeIn 0.3s;
         }
-        
+
         @keyframes fadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
         }
-        
+
         .modal-content {
-            background-color: white;
+            background-color: var(--bg-modal);
+            border: 1px solid var(--border-color);
             margin: 50px auto;
             padding: 30px;
-            border-radius: 12px;
+            border-radius: var(--radius-md);
             width: 90%;
             max-width: 600px;
             max-height: 80vh;
             overflow-y: auto;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            box-shadow: var(--shadow-card);
         }
-        
+
         .modal-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             margin-bottom: 20px;
-            border-bottom: 2px solid #f0f0f0;
+            border-bottom: 2px solid var(--border-color);
             padding-bottom: 15px;
+            gap: 12px;
         }
-        
+
+        .modal-header-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .modal-location {
+            margin: 0 0 4px 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
         .modal-header h2 {
             margin: 0;
-            color: #667eea;
+            color: var(--color-accent);
             font-size: 20px;
         }
-        
+
         .close-btn {
             background: none;
             border: none;
             font-size: 28px;
             cursor: pointer;
-            color: #999;
+            color: var(--text-muted);
             padding: 0;
             width: 30px;
             height: 30px;
@@ -256,226 +747,1111 @@
             align-items: center;
             justify-content: center;
         }
-        
+
         .close-btn:hover {
-            color: #333;
+            color: var(--text-primary);
         }
-        
+
         .chart-container {
             position: relative;
             width: 100%;
-            height: 300px;
             margin-top: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 15px;
+            background: var(--bg-chart);
+            border-radius: var(--radius-sm);
+            padding: 16px 16px 20px;
+            border: 1px solid var(--border-color);
         }
-        
-        .weather-card {
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+
+        #weatherModal .modal-content {
+            max-width: 960px;
+            width: min(96vw, 960px);
         }
-        
-        .weather-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+
+        #weatherModal .chart-container {
+            overflow: visible;
         }
-        
+
         .hourly-temps {
             display: flex;
             justify-content: space-between;
-            align-items: flex-end;
-            height: 230px;
-            gap: 16px;
-            padding: 0 10px;
+            align-items: stretch;
+            gap: 12px;
+            min-height: 260px;
         }
-        
-        .hour-bar {
+
+        .hour-column {
+            flex: 1 1 0;
+            min-width: 88px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hour-column-chart {
             flex: 1;
-            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
-            border-radius: 4px 4px 0 0;
-            position: relative;
-            min-height: 10px;
-            transition: all 0.2s;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            min-height: 170px;
         }
-        
+
+        .hour-bar {
+            width: 100%;
+            background: var(--chart-bar);
+            border-radius: 4px 4px 0 0;
+            min-height: 12px;
+            transition: opacity 0.2s;
+        }
+
         .hour-bar:hover {
             opacity: 0.8;
         }
-        
-        .hour-label {
-            position: absolute;
-            bottom: -40px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 11px;
-            color: #666;
-            white-space: nowrap;
-            line-height: 1.6;
+
+        .hour-meta {
+            margin-top: 10px;
             text-align: center;
+            width: 100%;
         }
-        
-        .temp-label {
-            position: absolute;
-            top: -20px;
-            left: 50%;
-            transform: translateX(-50%);
+
+        .hour-time {
             font-size: 12px;
             font-weight: 600;
-            color: #667eea;
+            color: var(--text-secondary);
+            line-height: 1.3;
         }
-        
+
+        .hour-condition {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.35;
+            margin-top: 2px;
+        }
+
+        .hour-precip {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.35;
+            margin-top: 2px;
+        }
+
+        .temp-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-accent-2);
+            margin-bottom: 8px;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .content {
+            padding: 30px;
+            color: var(--text-primary);
+        }
+
+        .view-hidden {
+            display: none;
+        }
+
+        #appShell.view-hidden,
+        #libraryShell.view-hidden {
+            display: none !important;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .location-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: -4px 0 16px 0;
+        }
+
+        /* Month calendar grid */
+        .weekday-row {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .weekday-label {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 0;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: var(--bg-surface);
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: background 0.15s, transform 0.15s, border-color 0.15s;
+            position: relative;
+            padding: 4px;
+            border: 1px solid transparent;
+        }
+
+        .calendar-day:hover {
+            background: var(--bg-surface-hover);
+            transform: scale(1.03);
+            border-color: var(--border-accent);
+        }
+
+        .calendar-day.other-month {
+            color: var(--text-muted);
+            opacity: 0.5;
+        }
+
+        .calendar-day.other-month:hover {
+            opacity: 0.75;
+        }
+
+        .calendar-day.today {
+            background: var(--today-bg);
+            color: var(--text-on-accent);
+            font-weight: 700;
+            border-color: transparent;
+        }
+
+        .calendar-day.today:hover {
+            background: var(--today-bg-hover);
+        }
+
+        .calendar-day.today.other-month {
+            opacity: 0.85;
+        }
+
+        .task-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-top: 3px;
+            background: var(--color-accent-2);
+        }
+
+        .calendar-day.today .task-dot {
+            background: white;
+        }
+
+        .task-dot.all-done {
+            background: var(--color-success);
+        }
+
+        .calendar-day.today .task-dot.all-done {
+            background: #c8ffc8;
+        }
+
+        .todo-list {
+            background: var(--bg-muted);
+            border-radius: var(--radius-md);
+            padding: 4px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .add-todo {
+            padding: 14px 16px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+        }
+
+        .add-todo input {
+            flex: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        .add-todo input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .add-todo button {
+            background: var(--color-accent);
+            color: var(--text-on-accent);
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+            font-family: inherit;
+        }
+
+        .add-todo button:hover {
+            background: var(--color-accent-hover);
+        }
+
         .preset-todos {
             display: flex;
             gap: 10px;
             margin-bottom: 16px;
             flex-wrap: wrap;
         }
-        
+
         .preset-btn {
-            background: #f0f4ff;
-            border: 2px solid #667eea;
-            color: #667eea;
+            background: var(--focus-pill-bg);
+            border: 2px solid var(--focus-pill-border);
+            color: var(--color-accent);
             padding: 8px 14px;
-            border-radius: 8px;
+            border-radius: var(--radius-sm);
             font-weight: 600;
             font-size: 13px;
             cursor: pointer;
             transition: all 0.2s;
             font-family: inherit;
         }
-        
+
+        .preset-todos .preset-btn:nth-child(even) {
+            background: var(--focus-pill-bg-alt);
+            border-color: var(--focus-pill-border-alt);
+            color: var(--color-accent-2);
+        }
+
         .preset-btn:hover {
-            background: #667eea;
-            color: white;
+            background: var(--color-accent);
+            color: var(--text-on-accent);
             transform: translateY(-1px);
         }
-        
+
+        .preset-todos .preset-btn:nth-child(even):hover {
+            background: var(--color-accent-2);
+            border-color: var(--color-accent-2);
+            color: var(--text-on-accent);
+        }
+
         .empty-state {
             padding: 20px 16px;
             text-align: center;
-            color: #999;
+            color: var(--text-muted);
             font-size: 13px;
             font-style: italic;
         }
-        
+
         .focus-pill {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #f0f4ff;
-            border: 2px solid #667eea;
-            border-radius: 8px;
+            background: var(--focus-pill-bg);
+            border: 2px solid var(--focus-pill-border);
+            border-radius: var(--radius-sm);
             padding: 10px 14px;
             margin: 8px 12px;
             gap: 12px;
         }
-        
+
         .focus-pill.completed {
-            background: #f8f9fa;
-            border-color: #ccc;
+            background: var(--focus-pill-completed-bg);
+            border-color: var(--focus-pill-completed-border);
         }
-        
+
+        .focus-pill.focus-pill-alt,
+        .todo-list .focus-pill:nth-child(even) {
+            background: var(--focus-pill-bg-alt);
+            border-color: var(--focus-pill-border-alt);
+        }
+
+        .focus-pill.focus-pill-alt .focus-pill-text,
+        .todo-list .focus-pill:nth-child(even) .focus-pill-text {
+            color: var(--color-accent-2);
+        }
+
+        .focus-pill.focus-pill-alt.completed,
+        .todo-list .focus-pill:nth-child(even).completed {
+            background: var(--focus-pill-completed-bg-alt);
+            border-color: var(--focus-pill-completed-border-alt);
+        }
+
+        .focus-pill.focus-pill-alt.completed .focus-pill-text,
+        .todo-list .focus-pill:nth-child(even).completed .focus-pill-text {
+            color: var(--text-muted);
+        }
+
         .focus-pill-left {
             display: flex;
             align-items: center;
-            gap: 10px;
             flex: 1;
-        }
-        
-        .focus-pill input[type="checkbox"] {
             cursor: pointer;
-            accent-color: #667eea;
-            width: 18px;
-            height: 18px;
+            min-width: 0;
         }
-        
+
         .focus-pill-text {
             font-size: 14px;
             font-weight: 600;
-            color: #667eea;
+            color: var(--color-accent);
         }
-        
+
         .focus-pill.completed .focus-pill-text {
-            color: #999;
+            color: var(--text-muted);
             text-decoration: line-through;
             font-weight: 400;
         }
-        
+
         .focus-pill-remove {
             background: none;
             border: none;
-            color: #999;
+            color: var(--text-muted);
             font-size: 18px;
             cursor: pointer;
             padding: 0 4px;
             line-height: 1;
         }
-        
+
         .focus-pill-remove:hover {
-            color: #e74c3c;
+            color: var(--color-accent);
         }
-        
+
         .footer {
             padding: 20px 30px;
-            background: #f8f9fa;
-            border-top: 1px solid #e9ecef;
+            background: var(--bg-muted);
+            border-top: 1px solid var(--border-color);
             text-align: center;
             font-size: 12px;
-            color: #666;
+            color: var(--text-secondary);
+        }
+
+        .modal-summary {
+            margin-top: 40px;
+            padding: 15px;
+            background: var(--bg-info-box);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-summary p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        /* App tab bar */
+        .app-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .app-tabs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .app-tab {
+            padding: 10px 24px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .app-tab:hover {
+            background: var(--bg-surface-hover);
+            color: var(--text-primary);
+        }
+
+        .app-tab.active {
+            background: var(--bg-header);
+            color: var(--text-on-accent);
+            border-color: transparent;
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* Book color rotation */
+        :root {
+            --book-color-0: #ff2d95;
+            --book-color-1: #00f0ff;
+            --book-color-2: #b829ff;
+            --book-color-3: #39ff14;
+            --book-color-4: #ffb020;
+            --book-color-5: #ff6b6b;
+            --book-color-6: #20c997;
+        }
+
+        [data-theme="light"] {
+            --book-color-0: #db2777;
+            --book-color-1: #0891b2;
+            --book-color-2: #9333ea;
+            --book-color-3: #16a34a;
+            --book-color-4: #d97706;
+            --book-color-5: #dc2626;
+            --book-color-6: #0d9488;
+        }
+
+        /* Library layout */
+        .library-shell {
+            display: flex;
+            flex-direction: row;
+            gap: 16px;
+            width: 100%;
+            max-width: 1200px;
+            height: calc(100vh - 100px);
+            min-height: 500px;
+        }
+
+        .library-sidebar {
+            width: 200px;
+            flex-shrink: 0;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .library-sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 14px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-header);
+            color: var(--text-on-accent);
+            flex-shrink: 0;
+        }
+
+        .library-sidebar-header h2 {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .library-add-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            background: var(--header-btn-bg);
+            color: var(--text-on-accent);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            font-family: inherit;
+        }
+
+        .library-add-btn:hover {
+            background: var(--header-btn-bg-hover);
+        }
+
+        .library-book-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .library-book-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 10px 8px;
+            border-radius: var(--radius-sm);
+            transition: background 0.15s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .library-book-item:hover {
+            background: var(--bg-surface-hover);
+        }
+
+        .library-book-swatch {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .library-book-info {
+            min-width: 0;
+            flex: 1;
+            padding-right: 20px;
+        }
+
+        .library-book-complete-check {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--color-success);
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .library-book-rating {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .library-book-rating .star-filled {
+            color: #f5c518;
+        }
+
+        .library-book-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .library-book-author {
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .library-main {
+            flex: 1;
+            min-width: 0;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .library-main .content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .library-day {
+            align-items: stretch;
+            justify-content: stretch;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .library-day-num {
+            position: absolute;
+            top: 6px;
+            left: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1;
+            z-index: 2;
+        }
+
+        .library-day-icons {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            pointer-events: none;
+        }
+
+        .reading-icons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .reading-icon {
+            font-size: 28px;
+            line-height: 1;
+        }
+
+        .reading-icon-c0 { color: var(--book-color-0); }
+        .reading-icon-c1 { color: var(--book-color-1); }
+        .reading-icon-c2 { color: var(--book-color-2); }
+        .reading-icon-c3 { color: var(--book-color-3); }
+        .reading-icon-c4 { color: var(--book-color-4); }
+        .reading-icon-c5 { color: var(--book-color-5); }
+        .reading-icon-c6 { color: var(--book-color-6); }
+
+        .reading-icon-placeholder {
+            display: none;
+            font-size: 28px;
+            line-height: 1;
+            color: var(--text-muted);
+            opacity: 0.35;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .library-day:not(.has-reading):hover .reading-icon-placeholder {
+            display: block;
+        }
+
+        .library-day.has-reading .reading-icon-placeholder {
+            display: none;
+        }
+
+        .library-day.today.has-reading .reading-icon {
+            filter: brightness(1.2);
+        }
+
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-field input,
+        .form-field select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus {
+            outline: none;
+            border-color: var(--border-accent);
+        }
+
+        .form-field-checkbox label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: none;
+            letter-spacing: normal;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .form-field-checkbox input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .star-meter {
+            display: flex;
+            gap: 4px;
+        }
+
+        .star-meter-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .star-meter-btn.active {
+            color: #f5c518;
+        }
+
+        .score-stepper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-stepper-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .score-stepper-btn:hover {
+            background: var(--bg-surface-hover);
+        }
+
+        .score-stepper input {
+            flex: 1;
+            text-align: center;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .modal-btn-primary {
+            background: var(--color-accent);
+            color: var(--text-on-accent);
+        }
+
+        .modal-btn-primary:hover {
+            background: var(--color-accent-hover);
+        }
+
+        .modal-btn-secondary {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-btn-secondary:hover {
+            background: var(--bg-surface-hover);
+        }
+
+        .combobox-wrap {
+            position: relative;
+        }
+
+        .combobox-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            max-height: 160px;
+            overflow-y: auto;
+            background: var(--bg-modal);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            z-index: 10;
+            box-shadow: var(--shadow-card);
+        }
+
+        .combobox-dropdown.open {
+            display: block;
+        }
+
+        .combobox-option {
+            padding: 10px 12px;
+            font-size: 14px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .combobox-option:hover,
+        .combobox-option.highlighted {
+            background: var(--bg-surface-hover);
+        }
+
+        .session-list {
+            margin-bottom: 16px;
+        }
+
+        .session-list-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .session-list .focus-pill {
+            margin-left: 0;
+            margin-right: 0;
+        }
+
+        .session-list .focus-pill:first-of-type {
+            margin-top: 0;
+        }
+
+        .session-form-divider {
+            border-top: 1px solid var(--border-color);
+            margin: 20px 0 16px;
+        }
+
+        .session-form-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 14px;
+        }
+
+        .session-list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-primary);
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .session-list-item-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .session-list-item .reading-icon {
+            font-size: 14px;
+        }
+
+        .session-edit-btn {
+            flex-shrink: 0;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 6px;
+            border-radius: var(--radius-sm);
+            opacity: 0.6;
+            transition: opacity 0.15s, background 0.15s;
+            line-height: 1;
+        }
+
+        .session-edit-btn:hover {
+            opacity: 1;
+            background: var(--bg-surface-hover);
+        }
+
+        .session-edit-pill-btn {
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .focus-pill-actions {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .session-edit-pill-btn,
+        .session-delete-pill-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+            padding: 4px 6px;
+            opacity: 0.65;
+            transition: opacity 0.15s;
+        }
+
+        .session-edit-pill-btn:hover,
+        .session-delete-pill-btn:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .library-shell {
+                flex-direction: column;
+                height: auto;
+                min-height: calc(100vh - 100px);
+            }
+
+            .library-sidebar {
+                width: 100%;
+                max-height: 180px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle light/dark mode">☀️</button>
+    <div class="app-wrapper">
+        <nav class="app-tabs">
+            <button class="app-tab active" id="tabCalendar" onclick="switchToCalendarApp()">Calendar</button>
+            <button class="app-tab" id="tabLibrary" onclick="switchToLibraryApp()">Library</button>
+        </nav>
+    <div class="app-shell" id="appShell">
+        <div class="brief-column" id="briefColumn">
+    <div class="container brief-mode" id="appContainer">
+        <!-- Today's brief header -->
+        <div class="header" id="briefHeader">
             <h1>Good Morning! ☀️</h1>
-            <p>Saturday, August 8, 2026</p>
+            <p id="briefDate"></p>
+            <button class="header-link-btn" onclick="openCalendar()">View Calendar</button>
         </div>
-        
+
+        <!-- Month view header -->
+        <div class="header view-hidden" id="monthHeader">
+            <h1>OcoCalendar</h1>
+            <div class="header-nav">
+                <button class="nav-btn" onclick="changeMonth(-1)" aria-label="Previous month">&lsaquo;</button>
+                <p id="monthTitle"></p>
+                <button class="nav-btn" onclick="changeMonth(1)" aria-label="Next month">&rsaquo;</button>
+            </div>
+            <button class="header-link-btn" onclick="openBrief()">Today's Brief</button>
+        </div>
+
+        <!-- Day view header -->
+        <div class="header header-day view-hidden" id="dayHeader">
+            <button class="back-btn" onclick="closeDayView()">View Calendar</button>
+            <h1 id="dayTitle"></h1>
+        </div>
+
         <div class="content">
-            <!-- Weather Section -->
-            <div class="section">
-                <div class="section-title">Weather & Daylight</div>
-                <div class="weather-grid">
+            <!-- Today's brief -->
+            <div id="briefView">
+                <div class="section">
+                    <div class="section-title">Weather & Daylight</div>
+                    <p class="location-label" id="userLocation">Detecting location…</p>
                     <div class="weather-card" onclick="openWeatherModal()">
-                        <div class="weather-label">Temperature</div>
-                        <div class="weather-value">88°F</div>
-                        <div class="weather-label">High • Click for hourly →</div>
+                        <div class="weather-summary">
+                            <div class="weather-stat">
+                                <div class="weather-label">Temperature</div>
+                                <div class="weather-temps" id="weatherTemp">
+                                    <div class="weather-temp-row">
+                                        <span class="weather-temp-value" id="weatherTempHi">88°F</span>
+                                        <span class="weather-temp-tag">Hi</span>
+                                    </div>
+                                    <div class="weather-temp-row">
+                                        <span class="weather-temp-value" id="weatherTempLo">74°F</span>
+                                        <span class="weather-temp-tag">Lo</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="weather-divider"></div>
+                            <div class="weather-stat">
+                                <div class="weather-label">Conditions</div>
+                                <div class="weather-value weather-value-sm weather-condition" id="weatherConditions">
+                                    <span class="weather-condition-emoji" id="weatherConditionEmoji">⛅</span>
+                                    <span id="weatherConditionText">Partly Cloudy</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="weather-label weather-footnote">Click for hourly →</div>
                     </div>
-                    <div class="weather-card">
-                        <div class="weather-label">Conditions</div>
-                        <div class="weather-value">Partly Cloudy</div>
-                        <div class="weather-label">Expected</div>
+                    <div class="daylight-info">
+                        <div class="daylight-row">
+                            <span class="daylight-label">🌅 Sunrise:</span>
+                            <span>5:58 AM</span>
+                        </div>
+                        <div class="daylight-row">
+                            <span class="daylight-label">🌇 Sunset:</span>
+                            <span>8:10 PM</span>
+                        </div>
+                        <div class="daylight-row">
+                            <span class="daylight-label">☀️ Daylight:</span>
+                            <span>14h 12m</span>
+                        </div>
                     </div>
                 </div>
-                <div class="daylight-info">
-                    <div class="daylight-row">
-                        <span class="daylight-label">🌅 Sunrise:</span>
-                        <span>5:58 AM</span>
+
+                <div class="section">
+                    <div class="section-title">Today's Focus</div>
+                    <div class="todo-list" id="briefTodoList">
+                        <div class="empty-state">No tasks yet — add one below</div>
                     </div>
-                    <div class="daylight-row">
-                        <span class="daylight-label">🌇 Sunset:</span>
-                        <span>8:10 PM</span>
+                    <div class="add-todo">
+                        <input type="text" id="briefTodoInput" placeholder="Add a custom task...">
+                        <button onclick="addBriefTodo()">Add</button>
                     </div>
-                    <div class="daylight-row">
-                        <span class="daylight-label">☀️ Daylight:</span>
-                        <span>14h 12m</span>
+
+                    <div class="section-title" style="margin-top: 24px;">Quick Add</div>
+                    <div class="preset-todos">
+                        <button class="preset-btn" onclick="quickAddBriefTodo('Gym')">🏋️ Gym</button>
+                        <button class="preset-btn" onclick="quickAddBriefTodo('Reading')">📚 Reading</button>
+                        <button class="preset-btn" onclick="quickAddBriefTodo('Studying')">📖 Studying</button>
                     </div>
                 </div>
             </div>
-            
-            <!-- To-Do Section -->
-            <div class="section">
-                <div class="section-title">Today's Focus</div>
+
+            <!-- Month view -->
+            <div id="monthView" class="view-hidden">
+                <div class="weekday-row" id="weekdayRow"></div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+
+            <!-- Day view -->
+            <div id="dayView" class="view-hidden">
+                <div class="section-title">Tasks</div>
                 <div class="todo-list" id="todoList">
-                    <div class="empty-state" id="emptyState">No tasks yet — add one below</div>
+                    <div class="empty-state">No tasks yet — add one below</div>
                 </div>
                 <div class="add-todo">
                     <input type="text" id="newTodoInput" placeholder="Add a custom task...">
                     <button onclick="addTodo()">Add</button>
                 </div>
-                
+
                 <div class="section-title" style="margin-top: 24px;">Quick Add</div>
                 <div class="preset-todos">
                     <button class="preset-btn" onclick="quickAddTodo('Gym')">🏋️ Gym</button>
@@ -484,159 +1860,1735 @@
                 </div>
             </div>
         </div>
-        
-        <div class="footer">
+
+        <div class="footer" id="appFooter">
             Use this brief to plan your day. Check off tasks as you complete them.
         </div>
     </div>
-    
+        </div>
+
+        <aside class="hourly-panel" id="hourlyPanel">
+            <div class="hourly-panel-header">
+                <h2 id="hourlyPanelTitle">Today's Schedule</h2>
+                <p id="hourlyDate"></p>
+            </div>
+            <p class="scheduling-hint view-hidden" id="schedulingHint">Tap an hour below to schedule the selected task</p>
+            <div class="hourly-grid" id="hourlyGrid"></div>
+        </aside>
+    </div>
+
+    <div class="library-shell view-hidden" id="libraryShell">
+        <aside class="library-sidebar">
+            <div class="library-sidebar-header">
+                <h2>Library</h2>
+                <button class="library-add-btn" onclick="openAddBookModal()" aria-label="Add book">+</button>
+            </div>
+            <div class="library-book-list" id="libraryBookList">
+                <div class="empty-state">No books yet</div>
+            </div>
+        </aside>
+        <div class="library-main">
+            <div class="header" id="libraryHeader">
+                <h1>OcoLibrary</h1>
+                <div class="header-nav">
+                    <button class="nav-btn" onclick="changeLibraryMonth(-1)" aria-label="Previous month">&lsaquo;</button>
+                    <p id="libraryMonthTitle"></p>
+                    <button class="nav-btn" onclick="changeLibraryMonth(1)" aria-label="Next month">&rsaquo;</button>
+                </div>
+            </div>
+            <div class="content">
+                <div class="weekday-row" id="libraryWeekdayRow"></div>
+                <div class="calendar-grid" id="libraryCalendarGrid"></div>
+            </div>
+            <div class="footer" id="libraryFooter">
+                Click a day to log reading. Hover empty days to see the book icon.
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Add Book Modal -->
+    <div id="addBookModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-header-text">
+                    <h2 id="addBookModalTitle">Add Book</h2>
+                </div>
+                <button class="close-btn" onclick="closeAddBookModal()">&times;</button>
+            </div>
+            <form class="modal-form" onsubmit="saveBook(event)">
+                <div class="form-field">
+                    <label for="bookTitle">Title</label>
+                    <input type="text" id="bookTitle" required placeholder="Book title">
+                </div>
+                <div class="form-field">
+                    <label for="bookAuthor">Author</label>
+                    <input type="text" id="bookAuthor" required placeholder="Author name">
+                </div>
+                <div class="form-field">
+                    <label for="bookPageCount">Page Count</label>
+                    <input type="number" id="bookPageCount" required min="1" placeholder="300">
+                </div>
+                <div class="form-field">
+                    <label for="bookGenre">Genre</label>
+                    <input type="text" id="bookGenre" required placeholder="Fiction, Sci-Fi, etc.">
+                </div>
+                <div id="bookCompleteSection" class="view-hidden">
+                    <div class="form-field form-field-checkbox">
+                        <label><input type="checkbox" id="bookCompleted" onchange="toggleBookCompleteFields()"> Mark as complete</label>
+                    </div>
+                    <div id="bookCompleteFields" class="view-hidden">
+                        <div class="form-field">
+                            <label>Rating</label>
+                            <div class="star-meter" id="bookStarMeter"></div>
+                            <input type="hidden" id="bookStars" value="">
+                        </div>
+                        <div class="form-field">
+                            <label for="bookScore">Score</label>
+                            <div class="score-stepper">
+                                <button type="button" class="score-stepper-btn" onclick="adjustBookScore(-1)">−</button>
+                                <input type="number" id="bookScore" min="0" max="100" placeholder="0–100" oninput="clampBookScore()" onblur="clampBookScore()">
+                                <button type="button" class="score-stepper-btn" onclick="adjustBookScore(1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="modal-btn modal-btn-secondary" onclick="closeAddBookModal()">Cancel</button>
+                    <button type="submit" class="modal-btn modal-btn-primary" id="saveBookBtn">Add Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Log Reading Session Modal -->
+    <div id="logSessionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-header-text">
+                    <h2 id="logSessionModalTitle">Log Reading</h2>
+                    <p class="modal-location" id="logSessionModalDate"></p>
+                </div>
+                <button class="close-btn" onclick="closeLogSessionModal()">&times;</button>
+            </div>
+            <div id="existingSessionsList"></div>
+            <div class="session-form-divider view-hidden" id="sessionFormDivider"></div>
+            <div class="session-form-title" id="sessionFormTitle">Add new session</div>
+            <form class="modal-form" onsubmit="saveReadingSession(event)">
+                <div class="form-field">
+                    <label for="sessionBookName">Book</label>
+                    <div class="combobox-wrap">
+                        <input type="text" id="sessionBookName" required placeholder="Start typing a book name..."
+                               autocomplete="off"
+                               oninput="filterBookCombobox()"
+                               onfocus="filterBookCombobox()"
+                               onkeydown="onComboboxKeydown(event)">
+                        <div class="combobox-dropdown" id="bookComboboxDropdown"></div>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="sessionPages">Pages Read</label>
+                    <input type="number" id="sessionPages" required min="1" placeholder="25">
+                </div>
+                <div class="form-field">
+                    <label for="sessionMinutes">Minutes</label>
+                    <input type="number" id="sessionMinutes" required min="1" placeholder="30">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="modal-btn modal-btn-secondary" onclick="closeLogSessionModal()">Cancel</button>
+                    <button type="submit" class="modal-btn modal-btn-primary" id="saveSessionBtn">Log Session</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Weather Modal -->
     <div id="weatherModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Hourly Temperature - August 8</h2>
+                <div class="modal-header-text">
+                    <p class="modal-location" id="weatherModalLocation"></p>
+                    <h2 id="weatherModalTitle">Hourly Temperature</h2>
+                </div>
                 <button class="close-btn" onclick="closeWeatherModal()">&times;</button>
             </div>
             <div class="chart-container">
                 <div class="hourly-temps" id="hourlyChart"></div>
             </div>
-            <div style="margin-top: 40px; padding: 15px; background: #f0f4ff; border-radius: 8px;">
-                <p style="margin: 0; font-size: 13px; color: #333;">
+            <div class="modal-summary">
+                <p id="weatherModalSummary">
                     <strong>Low:</strong> 74°F | <strong>High:</strong> 88°F | <strong>Chance of rain:</strong> 30%
                 </p>
             </div>
         </div>
     </div>
-    
+
     <script>
-        // Temperature data for August 8, 2026 (every 3 hours)
+        const STORAGE_KEY = 'oco-calendar-todos';
+        const LEGACY_KEY = 'morning-brief-todos';
+        const LIBRARY_BOOKS_KEY = 'oco-library-books';
+        const LIBRARY_SESSIONS_KEY = 'oco-library-sessions';
+        const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const SLOTS_PER_DAY = 48;
+        const BOOK_COLOR_COUNT = 7;
+        const BOOK_EMOJIS = ['📕', '📗', '📘', '📙', '📔', '📒', '📚'];
+        const UNKNOWN_BOOK_EMOJI = '📓';
+
         const hourlyData = [
-            { time: '12 AM', temp: 74, precip: 10 },
-            { time: '3 AM', temp: 71, precip: 5 },
-            { time: '6 AM', temp: 70, precip: 5 },
-            { time: '9 AM', temp: 80, precip: 10 },
-            { time: '12 PM', temp: 87, precip: 20 },
-            { time: '3 PM', temp: 87, precip: 30 },
-            { time: '6 PM', temp: 81, precip: 25 },
-            { time: '9 PM', temp: 76, precip: 15 }
+            { time: '12 AM', temp: 74, precip: 10, condition: 'Clear' },
+            { time: '3 AM', temp: 71, precip: 5, condition: 'Clear' },
+            { time: '6 AM', temp: 70, precip: 5, condition: 'Partly Cloudy' },
+            { time: '9 AM', temp: 80, precip: 10, condition: 'Partly Cloudy' },
+            { time: '12 PM', temp: 87, precip: 20, condition: 'Partly Cloudy' },
+            { time: '3 PM', temp: 87, precip: 30, condition: 'Rain' },
+            { time: '6 PM', temp: 81, precip: 25, condition: 'Showers' },
+            { time: '9 PM', temp: 76, precip: 15, condition: 'Clear' }
         ];
-        
+
+        let currentView = 'brief';
+        let viewMonth = new Date();
+        let selectedDate = null;
+        let todosByDate = {};
+        let userLocationLabel = null;
+
+        let schedulingTodoId = null;
+        let scheduleResize = null;
+        let scheduleDragOffsetY = 0;
+
+        let libraryBooks = [];
+        let readingSessions = {};
+        let libraryViewMonth = new Date();
+        let logSessionDate = null;
+        let lastCalendarView = 'brief';
+        let currentApp = 'calendar';
+        let comboboxHighlightIndex = -1;
+        let editingBookId = null;
+        let editingSessionId = null;
+
+        function normalizeSchedule(todo) {
+            if (todo.startHour !== undefined) return;
+            if (todo.scheduledHour !== undefined) {
+                todo.startHour = todo.scheduledHour;
+                todo.durationHours = todo.scheduledDuration || 1;
+                delete todo.scheduledHour;
+                delete todo.scheduledDuration;
+            }
+        }
+
+        function getStartHour(todo) {
+            normalizeSchedule(todo);
+            return todo.startHour;
+        }
+
+        function getDurationHours(todo) {
+            normalizeSchedule(todo);
+            return todo.durationHours || 1;
+        }
+
+        function isScheduled(todo) {
+            return getStartHour(todo) !== undefined;
+        }
+
+        function getScheduledTodos(dateStr) {
+            return getTodosForDate(dateStr).filter(isScheduled);
+        }
+
+        function getSlotHeightPx() {
+            return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--slot-height')) || 56;
+        }
+
+        function hoursToTopPx(startHour) {
+            return startHour * 2 * getSlotHeightPx() + 2;
+        }
+
+        function hoursToHeightPx(durationHours) {
+            return durationHours * 2 * getSlotHeightPx() - 4;
+        }
+
+        function scrollCalendarToCurrentTime(dateStr) {
+            const grid = document.getElementById('hourlyGrid');
+            if (!grid || !isScheduleView()) return;
+            if (dateStr !== todayStr()) {
+                grid.scrollTop = 0;
+                return;
+            }
+
+            const now = new Date();
+            const currentHour = now.getHours() + now.getMinutes() / 60;
+            const slotHeight = getSlotHeightPx();
+            const currentTop = currentHour * 2 * slotHeight;
+            const scrollTop = currentTop - grid.clientHeight / 2;
+            const maxScroll = grid.scrollHeight - grid.clientHeight;
+            grid.scrollTop = Math.max(0, Math.min(scrollTop, maxScroll));
+        }
+
+        function scheduleScrollToCurrentTime(dateStr) {
+            requestAnimationFrame(() => requestAnimationFrame(() => scrollCalendarToCurrentTime(dateStr)));
+        }
+
+        function isScheduleView() {
+            return currentView === 'brief' || currentView === 'day';
+        }
+
+        function updateSchedulePanel(dateStr) {
+            document.getElementById('hourlyDate').textContent = formatDayTitle(dateStr);
+            const titleEl = document.getElementById('hourlyPanelTitle');
+            if (titleEl) {
+                titleEl.textContent = dateStr === todayStr() ? "Today's Schedule" : 'Schedule';
+            }
+            renderHourlyCalendar(dateStr);
+            scheduleScrollToCurrentTime(dateStr);
+        }
+
+        function formatTimeFromHour(hour) {
+            const h = Math.floor(hour);
+            const minutes = hour - h >= 0.5 ? 30 : 0;
+            const suffix = h >= 12 ? 'PM' : 'AM';
+            const display = h % 12 === 0 ? 12 : h % 12;
+            return minutes ? `${display}:${minutes.toString().padStart(2, '0')} ${suffix}` : `${display} ${suffix}`;
+        }
+
+        function formatScheduleRange(todo) {
+            if (!isScheduled(todo)) return '';
+            const start = getStartHour(todo);
+            const end = start + getDurationHours(todo);
+            return `${formatTimeFromHour(start)} – ${formatTimeFromHour(end)}`;
+        }
+
+        function computeEventLayouts(scheduled) {
+            const events = scheduled.map(todo => ({
+                id: todo.id,
+                start: getStartHour(todo),
+                end: getStartHour(todo) + getDurationHours(todo)
+            })).sort((a, b) => a.start - b.start || b.end - a.end);
+
+            const layout = new Map();
+
+            for (const ev of events) {
+                let col = 0;
+                while (events.some(other => {
+                    if (other.id === ev.id) return false;
+                    const otherLayout = layout.get(other.id);
+                    if (!otherLayout || otherLayout.col !== col) return false;
+                    return ev.start < other.end && ev.end > other.start;
+                })) {
+                    col++;
+                }
+                layout.set(ev.id, { col, cols: 1 });
+            }
+
+            for (const ev of events) {
+                const overlapping = events.filter(o => ev.start < o.end && ev.end > o.start);
+                const cols = Math.max(...overlapping.map(o => layout.get(o.id).col)) + 1;
+                overlapping.forEach(o => {
+                    const entry = layout.get(o.id);
+                    entry.cols = Math.max(entry.cols, cols);
+                });
+            }
+
+            return layout;
+        }
+
+        function renderFocusPillHtml(todo, colorIndex, opts = {}) {
+            const alt = colorIndex % 2 === 1 ? ' focus-pill-alt' : '';
+            const completed = todo.completed ? ' completed' : '';
+            const pick = opts.schedulingPick ? ' scheduling-pick' : '';
+            const calendar = opts.context === 'calendar' ? ' focus-pill-calendar' : '';
+            const dragAttrs = opts.draggable
+                ? `draggable="true" ondragstart="onTodoDragStart(event, '${todo.id}')" ondragend="onTodoDragEnd(event)"`
+                : '';
+            const pillId = opts.context === 'calendar' ? `cal-${todo.id}` : todo.id;
+            const clickHandler = opts.context === 'calendar'
+                ? `onclick="handleCalendarPillClick(event, '${todo.id}')"`
+                : `onclick="handleBriefTodoClick(event, '${todo.id}')"`;
+            const removeAction = opts.context === 'calendar'
+                ? `unscheduleTodo('${opts.dateStr}', '${todo.id}')`
+                : `removeFocus('${todo.id}')`;
+            const scheduleBadge = opts.context !== 'calendar' && isScheduled(todo)
+                ? `<span class="schedule-badge">(${formatScheduleRange(todo)})</span>`
+                : '';
+            const resizeHandles = opts.context === 'calendar'
+                ? `<div class="focus-pill-resize focus-pill-resize-top" onmousedown="startScheduleResize(event, '${todo.id}', 'top')"></div>
+                   <div class="focus-pill-resize focus-pill-resize-bottom" onmousedown="startScheduleResize(event, '${todo.id}', 'bottom')"></div>`
+                : '';
+            const styleAttr = opts.style ? ` style="${opts.style}"` : '';
+
+            return `
+                <div class="focus-pill${alt}${completed}${pick}${calendar}" id="${pillId}" ${dragAttrs}${styleAttr}>
+                    <div class="focus-pill-left" ${clickHandler}>
+                        <span class="focus-pill-text">${escapeHtml(todo.text)}${scheduleBadge}</span>
+                    </div>
+                    <button class="focus-pill-remove" onclick="event.stopPropagation(); ${removeAction}">&times;</button>
+                    ${resizeHandles}
+                </div>
+            `;
+        }
+
+        function formatHourLabel(hour) {
+            if (hour === 0) return '12 AM';
+            if (hour < 12) return `${hour} AM`;
+            if (hour === 12) return '12 PM';
+            return `${hour - 12} PM`;
+        }
+
+        function scheduleTodo(dateStr, id, startHour) {
+            const todos = getTodosForDate(dateStr);
+            const todo = todos.find(t => t.id === id);
+            if (!todo) return;
+            todo.startHour = startHour;
+            if (!todo.durationHours) todo.durationHours = 1;
+            delete todo.scheduledHour;
+            delete todo.scheduledDuration;
+            saveTodosForDate(dateStr, todos);
+            refreshActiveTodos();
+        }
+
+        function unscheduleTodo(dateStr, id) {
+            const todos = getTodosForDate(dateStr);
+            const todo = todos.find(t => t.id === id);
+            if (!todo) return;
+            delete todo.startHour;
+            delete todo.durationHours;
+            delete todo.scheduledHour;
+            delete todo.scheduledDuration;
+            saveTodosForDate(dateStr, todos);
+            refreshActiveTodos();
+        }
+
+        function setTodoSchedule(dateStr, id, startHour, durationHours) {
+            const todos = getTodosForDate(dateStr);
+            const todo = todos.find(t => t.id === id);
+            if (!todo || startHour === undefined) return;
+            const maxEnd = 24;
+            const clampedStart = Math.max(0, Math.min(maxEnd - 0.5, startHour));
+            const clampedDuration = Math.max(0.5, Math.min(maxEnd - clampedStart, durationHours));
+            todo.startHour = Math.round(clampedStart * 2) / 2;
+            todo.durationHours = Math.round(clampedDuration * 2) / 2;
+            delete todo.scheduledHour;
+            delete todo.scheduledDuration;
+            saveTodosForDate(dateStr, todos);
+            refreshActiveTodos();
+        }
+
+        function startScheduleResize(event, todoId, edge) {
+            event.preventDefault();
+            event.stopPropagation();
+            const dateStr = getActiveDate();
+            const todo = getTodosForDate(dateStr).find(t => t.id === todoId);
+            if (!todo) return;
+
+            scheduleResize = {
+                todoId,
+                edge,
+                startY: event.clientY,
+                startHour: getStartHour(todo),
+                startDuration: getDurationHours(todo)
+            };
+            document.addEventListener('mousemove', onScheduleResizeMove);
+            document.addEventListener('mouseup', onScheduleResizeEnd);
+        }
+
+        function onScheduleResizeMove(event) {
+            if (!scheduleResize) return;
+            const slotHeight = getSlotHeightPx();
+            const deltaHalfHours = Math.round((event.clientY - scheduleResize.startY) / slotHeight);
+            const deltaHours = deltaHalfHours * 0.5;
+            const pill = document.getElementById('cal-' + scheduleResize.todoId);
+            if (!pill) return;
+
+            let startHour = scheduleResize.startHour;
+            let durationHours = scheduleResize.startDuration;
+
+            if (scheduleResize.edge === 'bottom') {
+                durationHours = Math.max(0.5, Math.min(24 - startHour, scheduleResize.startDuration + deltaHours));
+            } else {
+                const endHour = scheduleResize.startHour + scheduleResize.startDuration;
+                startHour = Math.max(0, Math.min(endHour - 0.5, scheduleResize.startHour + deltaHours));
+                durationHours = endHour - startHour;
+            }
+
+            pill.style.top = hoursToTopPx(startHour) + 'px';
+            pill.style.height = hoursToHeightPx(durationHours) + 'px';
+        }
+
+        function onScheduleResizeEnd(event) {
+            if (!scheduleResize) return;
+            const slotHeight = getSlotHeightPx();
+            const deltaHalfHours = Math.round((event.clientY - scheduleResize.startY) / slotHeight);
+            const deltaHours = deltaHalfHours * 0.5;
+
+            let startHour = scheduleResize.startHour;
+            let durationHours = scheduleResize.startDuration;
+
+            if (scheduleResize.edge === 'bottom') {
+                durationHours = scheduleResize.startDuration + deltaHours;
+            } else {
+                const endHour = scheduleResize.startHour + scheduleResize.startDuration;
+                startHour = scheduleResize.startHour + deltaHours;
+                durationHours = endHour - startHour;
+            }
+
+            setTodoSchedule(getActiveDate(), scheduleResize.todoId, startHour, durationHours);
+            scheduleResize = null;
+            document.removeEventListener('mousemove', onScheduleResizeMove);
+            document.removeEventListener('mouseup', onScheduleResizeEnd);
+        }
+
+        function renderHourlyCalendar(dateStr) {
+            const grid = document.getElementById('hourlyGrid');
+            if (!grid) return;
+
+            getTodosForDate(dateStr).forEach(normalizeSchedule);
+
+            const now = new Date();
+            const isToday = dateStr === todayStr();
+            const currentHour = now.getHours();
+            const todos = getTodosForDate(dateStr);
+            const schedulingClass = schedulingTodoId ? 'scheduling-target' : '';
+
+            let labelsHtml = '';
+            let slotsHtml = '';
+            for (let hour = 0; hour < 24; hour++) {
+                const isCurrent = isToday && hour === currentHour;
+                labelsHtml += `<div class="hourly-label ${isCurrent ? 'current-hour' : ''}">${formatHourLabel(hour)}</div>`;
+            }
+
+            for (let slot = 0; slot < SLOTS_PER_DAY; slot++) {
+                const slotClass = slot % 2 === 0 ? 'full-hour' : 'half-hour';
+                const startHour = slot * 0.5;
+                slotsHtml += `
+                    <div class="hour-slot ${slotClass} ${schedulingClass}"
+                         data-slot="${slot}"
+                         ondragover="onHourDragOver(event)"
+                         ondragleave="onHourDragLeave(event)"
+                         ondrop="onHourDrop(event)"
+                         onclick="onHourRowClick(${startHour})"></div>
+                `;
+            }
+
+            const scheduled = getScheduledTodos(dateStr);
+            const layouts = computeEventLayouts(scheduled);
+            const eventsHtml = scheduled.map(todo => {
+                const colorIndex = todos.indexOf(todo);
+                const { col, cols } = layouts.get(todo.id);
+                const top = hoursToTopPx(getStartHour(todo));
+                const height = hoursToHeightPx(getDurationHours(todo));
+                const widthPct = 100 / cols;
+                const leftPct = col * widthPct;
+                const style = `top:${top}px;height:${height}px;left:calc(4px + (100% - 8px) * ${leftPct / 100});width:calc((100% - 8px) * ${widthPct / 100} - 4px);`;
+                return renderFocusPillHtml(todo, colorIndex, {
+                    context: 'calendar',
+                    dateStr,
+                    draggable: true,
+                    style
+                });
+            }).join('');
+
+            grid.innerHTML = `
+                <div class="hourly-layout">
+                    <div class="hourly-labels">${labelsHtml}</div>
+                    <div class="hourly-track" id="hourlyTrack"
+                         ondragover="onTrackDragOver(event)"
+                         ondrop="onTrackDrop(event)">
+                        <div class="hourly-slots">${slotsHtml}</div>
+                        <div class="hourly-events">${eventsHtml}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleCalendarPillClick(event, id) {
+            if (event.target.closest('.focus-pill-resize')) return;
+            toggleFocus(id);
+        }
+
+        function onTodoDragStart(event, todoId) {
+            event.dataTransfer.setData('text/plain', todoId);
+            event.dataTransfer.effectAllowed = 'move';
+            event.currentTarget.classList.add('dragging');
+            const pillRect = event.currentTarget.getBoundingClientRect();
+            scheduleDragOffsetY = event.clientY - pillRect.top;
+            document.getElementById('hourlyTrack')?.classList.add('schedule-drag-active');
+        }
+
+        function onTodoDragEnd(event) {
+            event.currentTarget.classList.remove('dragging');
+            clearScheduleDragState();
+        }
+
+        function clearScheduleDragState() {
+            scheduleDragOffsetY = 0;
+            document.getElementById('hourlyTrack')?.classList.remove('schedule-drag-active');
+            document.querySelectorAll('.hour-slot.drag-over').forEach(el => el.classList.remove('drag-over'));
+        }
+
+        function getStartHourFromDrop(event) {
+            const track = document.getElementById('hourlyTrack');
+            if (!track) return null;
+
+            const rect = track.getBoundingClientRect();
+            const topY = event.clientY - rect.top - scheduleDragOffsetY;
+            const slot = Math.max(0, Math.min(SLOTS_PER_DAY - 1, Math.floor(topY / getSlotHeightPx())));
+            return slot * 0.5;
+        }
+
+        function dropTodoOnSchedule(event) {
+            const todoId = event.dataTransfer.getData('text/plain');
+            if (!todoId) return false;
+
+            const startHour = getStartHourFromDrop(event);
+            if (startHour === null) return false;
+
+            scheduleTodo(getActiveDate(), todoId, startHour);
+            clearSchedulingMode();
+            clearScheduleDragState();
+            return true;
+        }
+
+        function onTrackDragOver(event) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+        }
+
+        function onTrackDrop(event) {
+            event.preventDefault();
+            dropTodoOnSchedule(event);
+        }
+
+        function onHourDragOver(event) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            event.currentTarget.classList.add('drag-over');
+        }
+
+        function onHourDragLeave(event) {
+            event.currentTarget.classList.remove('drag-over');
+        }
+
+        function onHourDrop(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.classList.remove('drag-over');
+            const todoId = event.dataTransfer.getData('text/plain');
+            if (todoId) {
+                const startHour = getStartHourFromDrop(event);
+                if (startHour !== null) scheduleTodo(getActiveDate(), todoId, startHour);
+                clearSchedulingMode();
+                clearScheduleDragState();
+            }
+        }
+
+        function onHourRowClick(startHour) {
+            if (!schedulingTodoId) return;
+            scheduleTodo(getActiveDate(), schedulingTodoId, startHour);
+            clearSchedulingMode();
+        }
+
+        function onTodoTapForSchedule(todoId) {
+            if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+            if (schedulingTodoId === todoId) {
+                clearSchedulingMode();
+            } else {
+                schedulingTodoId = todoId;
+                document.getElementById('schedulingHint').classList.remove('view-hidden');
+                refreshActiveTodos();
+            }
+        }
+
+        function clearSchedulingMode() {
+            schedulingTodoId = null;
+            document.getElementById('schedulingHint').classList.add('view-hidden');
+            if (isScheduleView()) refreshActiveTodos();
+        }
+
+        function loadUserLocation() {
+            const el = document.getElementById('userLocation');
+            if (!el) return;
+
+            if (userLocationLabel) {
+                el.textContent = userLocationLabel;
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                el.textContent = 'Location unavailable';
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    try {
+                        const { latitude, longitude } = pos.coords;
+                        const res = await fetch(
+                            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
+                        );
+                        if (!res.ok) throw new Error('Geocode failed');
+                        const data = await res.json();
+                        const parts = [data.city || data.locality, data.principalSubdivision].filter(Boolean);
+                        userLocationLabel = parts.length ? parts.join(', ') : 'Unknown location';
+                        el.textContent = userLocationLabel;
+                    } catch {
+                        el.textContent = 'Location unavailable';
+                    }
+                },
+                () => {
+                    el.textContent = 'Location unavailable';
+                }
+            );
+        }
+
+        function todayStr() {
+            return toDateStr(new Date());
+        }
+
+        function toDateStr(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseDateStr(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function formatMonthYear(date) {
+            return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        }
+
+        function formatDayTitle(dateStr) {
+            const date = parseDateStr(dateStr);
+            return date.toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        function formatBriefDate() {
+            return new Date().toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        function getWeatherEmoji(condition) {
+            const c = (condition || '').toLowerCase();
+            if (/thunder|storm/.test(c)) return '⛈️';
+            if (/snow|sleet|blizzard|flurr/.test(c)) return '❄️';
+            if (/fog|mist|haze/.test(c)) return '🌫️';
+            if (/drizzle/.test(c)) return '🌦️';
+            if (/rain|shower/.test(c)) return '🌧️';
+            if (/partly|partial/.test(c)) return '⛅';
+            if (/cloud|overcast/.test(c)) return '☁️';
+            if (/wind/.test(c)) return '💨';
+            if (/clear|sunny|fair/.test(c)) return '☀️';
+            return '🌡️';
+        }
+
+        function getCurrentHourlyIndex() {
+            const hour = new Date().getHours();
+            return Math.min(Math.floor(hour / 3), hourlyData.length - 1);
+        }
+
+        function getCurrentWeatherSnapshot() {
+            const index = getCurrentHourlyIndex();
+            const data = hourlyData[index];
+            const minTemp = Math.min(...hourlyData.map(d => d.temp));
+            const maxTemp = Math.max(...hourlyData.map(d => d.temp));
+            const maxPrecip = Math.max(...hourlyData.map(d => d.precip));
+            return {
+                ...data,
+                minTemp,
+                maxTemp,
+                maxPrecip
+            };
+        }
+
+        function updateWeatherDisplay() {
+            const snapshot = getCurrentWeatherSnapshot();
+            const hiEl = document.getElementById('weatherTempHi');
+            const loEl = document.getElementById('weatherTempLo');
+            const emojiEl = document.getElementById('weatherConditionEmoji');
+            const textEl = document.getElementById('weatherConditionText');
+            if (hiEl) hiEl.textContent = `${snapshot.maxTemp}°F`;
+            if (loEl) loEl.textContent = `${snapshot.minTemp}°F`;
+            if (emojiEl) emojiEl.textContent = getWeatherEmoji(snapshot.condition);
+            if (textEl) textEl.textContent = snapshot.condition;
+        }
+
         function renderHourlyChart() {
             const chart = document.getElementById('hourlyChart');
             chart.innerHTML = '';
-            
+
             const maxTemp = Math.max(...hourlyData.map(d => d.temp));
             const minTemp = Math.min(...hourlyData.map(d => d.temp));
             const tempRange = maxTemp - minTemp;
-            
-            hourlyData.forEach((data, index) => {
-                const height = ((data.temp - minTemp) / tempRange) * 100;
-                const bar = document.createElement('div');
-                bar.className = 'hour-bar';
-                bar.style.height = (20 + height * 0.8) + '%';
-                bar.innerHTML = `
-                    <div class="temp-label">${data.temp}°</div>
-                    <div class="hour-label">${data.time}<br>💧${data.precip}%</div>
+            const maxPrecip = Math.max(...hourlyData.map(d => d.precip));
+
+            hourlyData.forEach(data => {
+                const height = tempRange ? ((data.temp - minTemp) / tempRange) * 100 : 50;
+                const emoji = getWeatherEmoji(data.condition);
+                const column = document.createElement('div');
+                column.className = 'hour-column';
+                column.innerHTML = `
+                    <div class="temp-label">${emoji} ${data.temp}°</div>
+                    <div class="hour-column-chart">
+                        <div class="hour-bar" style="height: ${20 + height * 0.8}%"></div>
+                    </div>
+                    <div class="hour-meta">
+                        <div class="hour-time">${data.time}</div>
+                        <div class="hour-condition">${data.condition}</div>
+                        <div class="hour-precip">💧 ${data.precip}%</div>
+                    </div>
                 `;
-                chart.appendChild(bar);
+                chart.appendChild(column);
             });
+
+            const summaryEl = document.getElementById('weatherModalSummary');
+            if (summaryEl) {
+                const current = getCurrentWeatherSnapshot();
+                summaryEl.innerHTML = `
+                    <strong>Now:</strong> ${getWeatherEmoji(current.condition)} ${current.condition} |
+                    <strong>Low:</strong> ${minTemp}°F |
+                    <strong>High:</strong> ${maxTemp}°F |
+                    <strong>Chance of rain:</strong> ${maxPrecip}%
+                `;
+            }
         }
-        
+
         function openWeatherModal() {
+            const today = new Date();
+            const dateLabel = today.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+            const locationEl = document.getElementById('weatherModalLocation');
+            locationEl.textContent = userLocationLabel || '';
+            locationEl.style.display = userLocationLabel ? 'block' : 'none';
+            document.getElementById('weatherModalTitle').textContent = `Hourly Temperature - ${dateLabel}`;
             document.getElementById('weatherModal').style.display = 'block';
             renderHourlyChart();
         }
-        
+
         function closeWeatherModal() {
             document.getElementById('weatherModal').style.display = 'none';
         }
-        
-        // Close modal when clicking outside
-        window.onclick = function(event) {
-            const modal = document.getElementById('weatherModal');
-            if (event.target == modal) {
-                modal.style.display = 'none';
+
+        window.addEventListener('click', (event) => {
+            const weatherModal = document.getElementById('weatherModal');
+            if (event.target === weatherModal) weatherModal.style.display = 'none';
+
+            const addBookModal = document.getElementById('addBookModal');
+            if (event.target === addBookModal) closeAddBookModal();
+
+            const logSessionModal = document.getElementById('logSessionModal');
+            if (event.target === logSessionModal) closeLogSessionModal();
+
+            if (!event.target.closest('.combobox-wrap')) closeComboboxDropdown();
+        });
+
+        function migrateLegacyTodos() {
+            try {
+                const legacy = localStorage.getItem(LEGACY_KEY);
+                if (!legacy) return;
+
+                const existing = localStorage.getItem(STORAGE_KEY);
+                if (existing) {
+                    localStorage.removeItem(LEGACY_KEY);
+                    return;
+                }
+
+                const legacyTodos = JSON.parse(legacy);
+                if (Array.isArray(legacyTodos) && legacyTodos.length > 0) {
+                    const today = toDateStr(new Date());
+                    todosByDate[today] = legacyTodos;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(todosByDate));
+                }
+                localStorage.removeItem(LEGACY_KEY);
+            } catch (err) {
+                console.warn('Could not migrate legacy todos:', err);
             }
         }
-        
-        // Simple to-do management, persisted via localStorage.
-        // This works reliably once the page is hosted on its own domain (e.g. GitHub Pages) —
-        // it's only restricted inside the claude.ai artifact sandbox.
-        const TODO_KEY = 'morning-brief-todos';
-        let todos = [];
-        
-        function loadTodos() {
+
+        function loadAllTodos() {
+            migrateLegacyTodos();
             try {
-                const saved = localStorage.getItem(TODO_KEY);
-                todos = saved ? JSON.parse(saved) : [];
+                const saved = localStorage.getItem(STORAGE_KEY);
+                todosByDate = saved ? JSON.parse(saved) : {};
+                Object.values(todosByDate).forEach(dayTodos => {
+                    if (Array.isArray(dayTodos)) dayTodos.forEach(normalizeSchedule);
+                });
             } catch (err) {
                 console.warn('Could not load saved todos:', err);
-                todos = [];
+                todosByDate = {};
             }
-            renderTodos();
         }
-        
-        function saveTodos() {
+
+        function persistTodos() {
             try {
-                localStorage.setItem(TODO_KEY, JSON.stringify(todos));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(todosByDate));
             } catch (err) {
                 console.warn('Could not save todos:', err);
             }
         }
-        
-        function renderTodos() {
-            const list = document.getElementById('todoList');
-            
+
+        function getTodosForDate(dateStr) {
+            return todosByDate[dateStr] || [];
+        }
+
+        function saveTodosForDate(dateStr, todos) {
             if (todos.length === 0) {
-                list.innerHTML = '<div class="empty-state" id="emptyState">No tasks yet — add one below</div>';
+                delete todosByDate[dateStr];
             } else {
-                list.innerHTML = todos.map(todo => `
-                    <div class="focus-pill ${todo.completed ? 'completed' : ''}" id="${todo.id}">
-                        <div class="focus-pill-left">
-                            <input type="checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleFocus('${todo.id}')">
-                            <span class="focus-pill-text">${escapeHtml(todo.text)}</span>
-                        </div>
-                        <button class="focus-pill-remove" onclick="removeFocus('${todo.id}')">&times;</button>
-                    </div>
-                `).join('');
+                todosByDate[dateStr] = todos;
+            }
+            persistTodos();
+        }
+
+        function getTaskStatus(dateStr) {
+            const todos = getTodosForDate(dateStr);
+            if (todos.length === 0) return null;
+            const allDone = todos.every(t => t.completed);
+            return allDone ? 'all-done' : 'has-tasks';
+        }
+
+        function getMonthDays(year, month) {
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const todayDateStr = todayStr();
+            const days = [];
+
+            const startPad = firstDay.getDay();
+            for (let i = startPad - 1; i >= 0; i--) {
+                const d = new Date(year, month, -i);
+                days.push({
+                    dateStr: toDateStr(d),
+                    dayNum: d.getDate(),
+                    isCurrentMonth: false,
+                    isToday: toDateStr(d) === todayDateStr
+                });
+            }
+
+            for (let d = 1; d <= lastDay.getDate(); d++) {
+                const date = new Date(year, month, d);
+                days.push({
+                    dateStr: toDateStr(date),
+                    dayNum: d,
+                    isCurrentMonth: true,
+                    isToday: toDateStr(date) === todayDateStr
+                });
+            }
+
+            const endPad = (7 - (days.length % 7)) % 7;
+            for (let i = 1; i <= endPad; i++) {
+                const d = new Date(year, month + 1, i);
+                days.push({
+                    dateStr: toDateStr(d),
+                    dayNum: d.getDate(),
+                    isCurrentMonth: false,
+                    isToday: toDateStr(d) === todayDateStr
+                });
+            }
+
+            return days;
+        }
+
+        function renderMonthView() {
+            document.getElementById('monthTitle').textContent = formatMonthYear(viewMonth);
+
+            const weekdayRow = document.getElementById('weekdayRow');
+            weekdayRow.innerHTML = WEEKDAYS.map(w =>
+                `<div class="weekday-label">${w}</div>`
+            ).join('');
+
+            const year = viewMonth.getFullYear();
+            const month = viewMonth.getMonth();
+            const days = getMonthDays(year, month);
+            const grid = document.getElementById('calendarGrid');
+
+            grid.innerHTML = days.map(day => {
+                const status = getTaskStatus(day.dateStr);
+                let dotHtml = '';
+                if (status) {
+                    dotHtml = `<span class="task-dot ${status === 'all-done' ? 'all-done' : ''}"></span>`;
+                }
+                const classes = [
+                    'calendar-day',
+                    day.isCurrentMonth ? '' : 'other-month',
+                    day.isToday ? 'today' : ''
+                ].filter(Boolean).join(' ');
+
+                return `<button class="${classes}" onclick="openCalendarDay('${day.dateStr}')">
+                    ${day.dayNum}${dotHtml}
+                </button>`;
+            }).join('');
+        }
+
+        function changeMonth(delta) {
+            viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + delta, 1);
+            renderMonthView();
+        }
+
+        // --- OcoLibrary ---
+
+        function normalizeBook(book) {
+            book.completed = !!book.completed;
+            if (book.stars != null) {
+                const stars = parseInt(book.stars, 10);
+                book.stars = (stars >= 1 && stars <= 5) ? stars : null;
+            } else {
+                book.stars = null;
+            }
+            if (book.score != null) {
+                const score = parseInt(book.score, 10);
+                book.score = (!isNaN(score) && score >= 0 && score <= 100) ? score : null;
+            } else {
+                book.score = null;
+            }
+            if (!book.completed) {
+                book.stars = null;
+                book.score = null;
             }
         }
-        
-        function addTodo() {
-            const input = document.getElementById('newTodoInput');
+
+        function loadLibraryData() {
+            try {
+                const books = localStorage.getItem(LIBRARY_BOOKS_KEY);
+                libraryBooks = books ? JSON.parse(books) : [];
+                if (!Array.isArray(libraryBooks)) libraryBooks = [];
+            } catch {
+                libraryBooks = [];
+            }
+            libraryBooks.forEach(normalizeBook);
+            try {
+                const sessions = localStorage.getItem(LIBRARY_SESSIONS_KEY);
+                readingSessions = sessions ? JSON.parse(sessions) : {};
+                if (typeof readingSessions !== 'object' || readingSessions === null) readingSessions = {};
+            } catch {
+                readingSessions = {};
+            }
+        }
+
+        function saveLibraryBooks() {
+            localStorage.setItem(LIBRARY_BOOKS_KEY, JSON.stringify(libraryBooks));
+        }
+
+        function saveReadingSessions() {
+            localStorage.setItem(LIBRARY_SESSIONS_KEY, JSON.stringify(readingSessions));
+        }
+
+        function assignColorIndex() {
+            return libraryBooks.length % BOOK_COLOR_COUNT;
+        }
+
+        function hashTitleToColorIndex(title) {
+            let hash = 0;
+            for (let i = 0; i < title.length; i++) {
+                hash = ((hash << 5) - hash) + title.charCodeAt(i);
+                hash |= 0;
+            }
+            return Math.abs(hash) % BOOK_COLOR_COUNT;
+        }
+
+        function getColorIndexForSession(session) {
+            if (session.bookId) {
+                const book = libraryBooks.find(b => b.id === session.bookId);
+                if (book) return book.colorIndex;
+            }
+            const byTitle = libraryBooks.find(b => b.title.toLowerCase() === session.bookTitle.toLowerCase());
+            if (byTitle) return byTitle.colorIndex;
+            return hashTitleToColorIndex(session.bookTitle);
+        }
+
+        function isSessionInLibrary(session) {
+            if (session.bookId && libraryBooks.some(b => b.id === session.bookId)) return true;
+            return libraryBooks.some(b => b.title.toLowerCase() === session.bookTitle.toLowerCase());
+        }
+
+        function getBookEmoji(colorIndex) {
+            return BOOK_EMOJIS[colorIndex % BOOK_COLOR_COUNT];
+        }
+
+        function getBookEmojiForSession(session) {
+            if (!isSessionInLibrary(session)) return UNKNOWN_BOOK_EMOJI;
+            if (session.bookId) {
+                const book = libraryBooks.find(b => b.id === session.bookId);
+                if (book) return getBookEmoji(book.colorIndex);
+            }
+            const byTitle = libraryBooks.find(b => b.title.toLowerCase() === session.bookTitle.toLowerCase());
+            if (byTitle) return getBookEmoji(byTitle.colorIndex);
+            return UNKNOWN_BOOK_EMOJI;
+        }
+
+        function getBookEmojiForBook(book) {
+            return getBookEmoji(book.colorIndex);
+        }
+
+        function getSessionsForDate(dateStr) {
+            return readingSessions[dateStr] || [];
+        }
+
+        function getUniqueBooksForDate(dateStr) {
+            const sessions = getSessionsForDate(dateStr);
+            const seen = new Map();
+            sessions.forEach(s => {
+                const key = s.bookId || s.bookTitle.toLowerCase();
+                if (!seen.has(key)) {
+                    seen.set(key, { title: s.bookTitle, emoji: getBookEmojiForSession(s) });
+                }
+            });
+            return [...seen.values()].slice(0, 3);
+        }
+
+        function getLastBookRead() {
+            const dates = Object.keys(readingSessions).sort().reverse();
+            for (const dateStr of dates) {
+                const sessions = readingSessions[dateStr];
+                if (sessions && sessions.length > 0) {
+                    return sessions[sessions.length - 1].bookTitle;
+                }
+            }
+            return libraryBooks.length > 0 ? libraryBooks[libraryBooks.length - 1].title : '';
+        }
+
+        function findBookByTitle(title) {
+            const lower = title.toLowerCase();
+            return libraryBooks.find(b => b.title.toLowerCase() === lower);
+        }
+
+        function filterLibraryBooks(query) {
+            const q = query.trim().toLowerCase();
+            if (!q) return libraryBooks;
+            return libraryBooks.filter(b =>
+                b.title.toLowerCase().includes(q) ||
+                b.author.toLowerCase().includes(q)
+            );
+        }
+
+        function formatBookRatingLine(book) {
+            if (!book.completed) return '';
+            const parts = [];
+            if (book.stars) {
+                parts.push('★'.repeat(book.stars) + '☆'.repeat(5 - book.stars));
+            }
+            if (book.score != null) {
+                parts.push(`${book.score}/100`);
+            }
+            return parts.join('  ');
+        }
+
+        function renderLibraryBookList() {
+            const listEl = document.getElementById('libraryBookList');
+            if (!listEl) return;
+
+            if (libraryBooks.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">No books yet</div>';
+                return;
+            }
+
+            listEl.innerHTML = libraryBooks.map(book => {
+                const ratingLine = formatBookRatingLine(book);
+                const checkHtml = book.completed
+                    ? '<span class="library-book-complete-check" aria-label="Completed">✓</span>'
+                    : '';
+                const ratingHtml = ratingLine
+                    ? `<div class="library-book-rating">${ratingLine.replace(/★/g, '<span class="star-filled">★</span>')}</div>`
+                    : '';
+                return `
+                <div class="library-book-item" onclick="openEditBookModal('${book.id}')">
+                    <span class="library-book-swatch" style="font-size:16px;line-height:1">${getBookEmojiForBook(book)}</span>
+                    <div class="library-book-info">
+                        <div class="library-book-title">${escapeHtml(book.title)}</div>
+                        <div class="library-book-author">${escapeHtml(book.author)}</div>
+                        ${ratingHtml}
+                    </div>
+                    ${checkHtml}
+                </div>`;
+            }).join('');
+        }
+
+        function renderLibraryMonthView() {
+            document.getElementById('libraryMonthTitle').textContent = formatMonthYear(libraryViewMonth);
+
+            const weekdayRow = document.getElementById('libraryWeekdayRow');
+            weekdayRow.innerHTML = WEEKDAYS.map(w =>
+                `<div class="weekday-label">${w}</div>`
+            ).join('');
+
+            const year = libraryViewMonth.getFullYear();
+            const month = libraryViewMonth.getMonth();
+            const days = getMonthDays(year, month);
+            const grid = document.getElementById('libraryCalendarGrid');
+
+            grid.innerHTML = days.map(day => {
+                const books = getUniqueBooksForDate(day.dateStr);
+                const hasReading = books.length > 0;
+                let iconsHtml = '';
+                if (hasReading) {
+                    iconsHtml = `<div class="library-day-icons"><div class="reading-icons">${books.map(b =>
+                        `<span class="reading-icon" title="${escapeHtml(b.title)}">${b.emoji}</span>`
+                    ).join('')}</div></div>`;
+                } else {
+                    iconsHtml = `<span class="reading-icon-placeholder">📖</span>`;
+                }
+
+                const classes = [
+                    'calendar-day',
+                    'library-day',
+                    hasReading ? 'has-reading' : '',
+                    day.isCurrentMonth ? '' : 'other-month',
+                    day.isToday ? 'today' : ''
+                ].filter(Boolean).join(' ');
+
+                return `<button type="button" class="${classes}" onclick="openLogSessionModal('${day.dateStr}')">
+                    <span class="library-day-num">${day.dayNum}</span>${iconsHtml}
+                </button>`;
+            }).join('');
+        }
+
+        function changeLibraryMonth(delta) {
+            libraryViewMonth = new Date(libraryViewMonth.getFullYear(), libraryViewMonth.getMonth() + delta, 1);
+            renderLibraryMonthView();
+        }
+
+        function resetBookCompleteFields() {
+            document.getElementById('bookCompleteSection').classList.add('view-hidden');
+            document.getElementById('bookCompleted').checked = false;
+            document.getElementById('bookCompleteFields').classList.add('view-hidden');
+            document.getElementById('bookStars').value = '';
+            document.getElementById('bookScore').value = '';
+            renderStarMeter(0);
+        }
+
+        function toggleBookCompleteFields() {
+            const checked = document.getElementById('bookCompleted').checked;
+            document.getElementById('bookCompleteFields').classList.toggle('view-hidden', !checked);
+        }
+
+        function renderStarMeter(value) {
+            const meter = document.getElementById('bookStarMeter');
+            if (!meter) return;
+            meter.innerHTML = [1, 2, 3, 4, 5].map(n =>
+                `<button type="button" class="star-meter-btn${n <= value ? ' active' : ''}" onclick="setBookStars(${n})" aria-label="${n} star${n > 1 ? 's' : ''}">${n <= value ? '★' : '☆'}</button>`
+            ).join('');
+        }
+
+        function setBookStars(n) {
+            const current = parseInt(document.getElementById('bookStars').value, 10) || 0;
+            const next = current === n ? 0 : n;
+            document.getElementById('bookStars').value = next || '';
+            renderStarMeter(next);
+        }
+
+        function adjustBookScore(delta) {
+            const input = document.getElementById('bookScore');
+            const current = input.value === '' ? 0 : parseInt(input.value, 10);
+            input.value = Math.max(0, Math.min(100, current + delta));
+        }
+
+        function clampBookScore() {
+            const input = document.getElementById('bookScore');
+            if (input.value === '') return;
+            const val = parseInt(input.value, 10);
+            if (isNaN(val)) {
+                input.value = '';
+                return;
+            }
+            input.value = Math.max(0, Math.min(100, val));
+        }
+
+        function readBookCompleteFields() {
+            const completed = document.getElementById('bookCompleted').checked;
+            if (!completed) {
+                return { completed: false, stars: null, score: null };
+            }
+            const starsVal = document.getElementById('bookStars').value;
+            const scoreVal = document.getElementById('bookScore').value;
+            const stars = starsVal ? Math.max(1, Math.min(5, parseInt(starsVal, 10))) : null;
+            const score = scoreVal !== '' ? Math.max(0, Math.min(100, parseInt(scoreVal, 10))) : null;
+            return { completed: true, stars, score: isNaN(score) ? null : score };
+        }
+
+        function openAddBookModal() {
+            editingBookId = null;
+            document.getElementById('addBookModalTitle').textContent = 'Add Book';
+            document.getElementById('saveBookBtn').textContent = 'Add Book';
+            document.getElementById('bookTitle').value = '';
+            document.getElementById('bookAuthor').value = '';
+            document.getElementById('bookPageCount').value = '';
+            document.getElementById('bookGenre').value = '';
+            resetBookCompleteFields();
+            document.getElementById('addBookModal').style.display = 'block';
+        }
+
+        function openEditBookModal(bookId) {
+            const book = libraryBooks.find(b => b.id === bookId);
+            if (!book) return;
+            editingBookId = bookId;
+            document.getElementById('addBookModalTitle').textContent = 'Edit Book';
+            document.getElementById('saveBookBtn').textContent = 'Save Changes';
+            document.getElementById('bookTitle').value = book.title;
+            document.getElementById('bookAuthor').value = book.author;
+            document.getElementById('bookPageCount').value = book.pageCount;
+            document.getElementById('bookGenre').value = book.genre;
+            document.getElementById('bookCompleteSection').classList.remove('view-hidden');
+            document.getElementById('bookCompleted').checked = !!book.completed;
+            document.getElementById('bookStars').value = book.stars || '';
+            document.getElementById('bookScore').value = book.score != null ? book.score : '';
+            renderStarMeter(book.stars || 0);
+            toggleBookCompleteFields();
+            document.getElementById('addBookModal').style.display = 'block';
+        }
+
+        function closeAddBookModal() {
+            document.getElementById('addBookModal').style.display = 'none';
+            editingBookId = null;
+            resetBookCompleteFields();
+        }
+
+        function saveBook(event) {
+            event.preventDefault();
+            const title = document.getElementById('bookTitle').value.trim();
+            const author = document.getElementById('bookAuthor').value.trim();
+            const pageCount = parseInt(document.getElementById('bookPageCount').value, 10);
+            const genre = document.getElementById('bookGenre').value.trim();
+            if (!title || !author || !pageCount || !genre) return;
+
+            if (editingBookId) {
+                const book = libraryBooks.find(b => b.id === editingBookId);
+                if (book) {
+                    book.title = title;
+                    book.author = author;
+                    book.pageCount = pageCount;
+                    book.genre = genre;
+                    const complete = readBookCompleteFields();
+                    book.completed = complete.completed;
+                    book.stars = complete.stars;
+                    book.score = complete.score;
+                    normalizeBook(book);
+                }
+            } else {
+                libraryBooks.push({
+                    id: 'book-' + Date.now(),
+                    title,
+                    author,
+                    pageCount,
+                    genre,
+                    colorIndex: assignColorIndex(),
+                    completed: false,
+                    stars: null,
+                    score: null
+                });
+            }
+            saveLibraryBooks();
+            closeAddBookModal();
+            renderLibraryBookList();
+            renderLibraryMonthView();
+        }
+
+        function renderSessionPillHtml(session, colorIndex) {
+            const alt = colorIndex % 2 === 1 ? ' focus-pill-alt' : '';
+            const emoji = getBookEmojiForSession(session);
+            return `
+                <div class="focus-pill${alt}" id="session-${session.id}">
+                    <div class="focus-pill-left" onclick="startEditSession('${session.id}')">
+                        <span class="focus-pill-text">${emoji} ${escapeHtml(session.bookTitle)} — ${session.pagesRead} pages, ${session.minutes} min</span>
+                    </div>
+                    <div class="focus-pill-actions">
+                        <button type="button" class="session-edit-pill-btn" onclick="event.stopPropagation(); startEditSession('${session.id}')" aria-label="Edit session">✏️</button>
+                        <button type="button" class="session-delete-pill-btn" onclick="event.stopPropagation(); deleteSession('${session.id}')" aria-label="Delete session">🗑️</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function deleteSession(sessionId) {
+            if (!logSessionDate) return;
+            const sessions = readingSessions[logSessionDate];
+            if (!sessions) return;
+
+            readingSessions[logSessionDate] = sessions.filter(s => s.id !== sessionId);
+            if (readingSessions[logSessionDate].length === 0) {
+                delete readingSessions[logSessionDate];
+            }
+            saveReadingSessions();
+
+            if (editingSessionId === sessionId) resetSessionForm();
+            renderExistingSessions(logSessionDate);
+            renderLibraryMonthView();
+        }
+
+        function renderExistingSessions(dateStr) {
+            const sessions = getSessionsForDate(dateStr);
+            const listEl = document.getElementById('existingSessionsList');
+            const divider = document.getElementById('sessionFormDivider');
+            if (sessions.length > 0) {
+                listEl.innerHTML = `
+                    <div class="session-list">
+                        <div class="session-list-title">Sessions this day</div>
+                        ${sessions.map((s, i) => renderSessionPillHtml(s, i)).join('')}
+                    </div>`;
+                divider.classList.remove('view-hidden');
+            } else {
+                listEl.innerHTML = '';
+                divider.classList.add('view-hidden');
+            }
+        }
+
+        function resetSessionForm() {
+            editingSessionId = null;
+            document.getElementById('saveSessionBtn').textContent = 'Log Session';
+            document.getElementById('sessionFormTitle').textContent = 'Add new session';
+            document.getElementById('sessionBookName').value = getLastBookRead();
+            document.getElementById('sessionPages').value = '';
+            document.getElementById('sessionMinutes').value = '';
+            closeComboboxDropdown();
+        }
+
+        function openLogSessionModal(dateStr) {
+            logSessionDate = dateStr;
+            editingSessionId = null;
+            const date = parseDateStr(dateStr);
+            document.getElementById('logSessionModalTitle').textContent = 'Log Session';
+            document.getElementById('logSessionModalDate').textContent = date.toLocaleDateString('en-US', {
+                weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+            });
+
+            renderExistingSessions(dateStr);
+            document.getElementById('saveSessionBtn').textContent = 'Log Session';
+            document.getElementById('sessionFormTitle').textContent = 'Add new session';
+            document.getElementById('sessionBookName').value = getLastBookRead();
+            document.getElementById('sessionPages').value = '';
+            document.getElementById('sessionMinutes').value = '';
+            closeComboboxDropdown();
+            document.getElementById('logSessionModal').style.display = 'block';
+        }
+
+        function startEditSession(sessionId) {
+            if (!logSessionDate) return;
+            const session = getSessionsForDate(logSessionDate).find(s => s.id === sessionId);
+            if (!session) return;
+            editingSessionId = sessionId;
+            document.getElementById('sessionBookName').value = session.bookTitle;
+            document.getElementById('sessionPages').value = session.pagesRead;
+            document.getElementById('sessionMinutes').value = session.minutes;
+            document.getElementById('saveSessionBtn').textContent = 'Update Session';
+            document.getElementById('sessionFormTitle').textContent = 'Edit session';
+            closeComboboxDropdown();
+            document.getElementById('sessionBookName').focus();
+        }
+
+        function closeLogSessionModal() {
+            document.getElementById('logSessionModal').style.display = 'none';
+            logSessionDate = null;
+            editingSessionId = null;
+            closeComboboxDropdown();
+        }
+
+        function saveReadingSession(event) {
+            event.preventDefault();
+            if (!logSessionDate) return;
+
+            const bookTitle = document.getElementById('sessionBookName').value.trim();
+            const pagesRead = parseInt(document.getElementById('sessionPages').value, 10);
+            const minutes = parseInt(document.getElementById('sessionMinutes').value, 10);
+            if (!bookTitle || !pagesRead || !minutes) return;
+
+            const matchedBook = findBookByTitle(bookTitle);
+
+            if (editingSessionId) {
+                const sessions = readingSessions[logSessionDate] || [];
+                const session = sessions.find(s => s.id === editingSessionId);
+                if (session) {
+                    session.bookTitle = bookTitle;
+                    session.pagesRead = pagesRead;
+                    session.minutes = minutes;
+                    if (matchedBook) session.bookId = matchedBook.id;
+                    else delete session.bookId;
+                }
+            } else {
+                const session = {
+                    id: 'session-' + Date.now(),
+                    bookTitle,
+                    pagesRead,
+                    minutes
+                };
+                if (matchedBook) session.bookId = matchedBook.id;
+                if (!readingSessions[logSessionDate]) readingSessions[logSessionDate] = [];
+                readingSessions[logSessionDate].push(session);
+            }
+
+            saveReadingSessions();
+            renderLibraryMonthView();
+            closeLogSessionModal();
+        }
+
+        function closeComboboxDropdown() {
+            const dropdown = document.getElementById('bookComboboxDropdown');
+            dropdown.classList.remove('open');
+            dropdown.innerHTML = '';
+            comboboxHighlightIndex = -1;
+        }
+
+        function filterBookCombobox() {
+            const input = document.getElementById('sessionBookName');
+            const dropdown = document.getElementById('bookComboboxDropdown');
+            const query = input.value;
+            const matches = filterLibraryBooks(query);
+            comboboxHighlightIndex = -1;
+
+            if (matches.length === 0) {
+                dropdown.classList.remove('open');
+                dropdown.innerHTML = '';
+                return;
+            }
+
+            dropdown.innerHTML = matches.map((book, i) =>
+                `<div class="combobox-option" data-index="${i}" data-book-id="${book.id}">${escapeHtml(book.title)} <span style="color:var(--text-muted);font-size:12px">— ${escapeHtml(book.author)}</span></div>`
+            ).join('');
+            dropdown.classList.add('open');
+        }
+
+        function selectComboboxBook(title) {
+            document.getElementById('sessionBookName').value = title;
+            closeComboboxDropdown();
+        }
+
+        function onComboboxOptionMouseDown(event) {
+            const option = event.target.closest('.combobox-option');
+            if (!option) return;
+            event.preventDefault();
+            const book = libraryBooks.find(b => b.id === option.dataset.bookId);
+            if (book) selectComboboxBook(book.title);
+        }
+
+        function onComboboxKeydown(event) {
+            const dropdown = document.getElementById('bookComboboxDropdown');
+            const options = dropdown.querySelectorAll('.combobox-option');
+            if (!dropdown.classList.contains('open') || options.length === 0) return;
+
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                comboboxHighlightIndex = Math.min(comboboxHighlightIndex + 1, options.length - 1);
+                updateComboboxHighlight(options);
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                comboboxHighlightIndex = Math.max(comboboxHighlightIndex - 1, 0);
+                updateComboboxHighlight(options);
+            } else if (event.key === 'Enter' && comboboxHighlightIndex >= 0) {
+                event.preventDefault();
+                const bookId = options[comboboxHighlightIndex].dataset.bookId;
+                const book = libraryBooks.find(b => b.id === bookId);
+                if (book) selectComboboxBook(book.title);
+            } else if (event.key === 'Escape') {
+                closeComboboxDropdown();
+            }
+        }
+
+        function updateComboboxHighlight(options) {
+            options.forEach((opt, i) => {
+                opt.classList.toggle('highlighted', i === comboboxHighlightIndex);
+            });
+        }
+
+        function switchToLibraryApp() {
+            if (currentApp === 'calendar') lastCalendarView = currentView;
+            currentApp = 'library';
+            clearSchedulingMode();
+            const appShell = document.getElementById('appShell');
+            appShell.classList.remove('brief-layout');
+            appShell.classList.add('view-hidden');
+            document.getElementById('tabCalendar').classList.remove('active');
+            document.getElementById('tabLibrary').classList.add('active');
+            document.getElementById('libraryShell').classList.remove('view-hidden');
+            libraryViewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+            renderLibraryBookList();
+            renderLibraryMonthView();
+        }
+
+        function switchToCalendarApp() {
+            if (currentApp === 'calendar') return;
+            currentApp = 'calendar';
+            document.getElementById('tabLibrary').classList.remove('active');
+            document.getElementById('tabCalendar').classList.add('active');
+            document.getElementById('libraryShell').classList.add('view-hidden');
+            document.getElementById('appShell').classList.remove('view-hidden');
+            showView(lastCalendarView);
+        }
+
+        function openLibrary() {
+            switchToLibraryApp();
+        }
+
+        function showView(view) {
+            currentView = view;
+            if (currentApp === 'calendar') lastCalendarView = view;
+            const shell = document.getElementById('appShell');
+            const panel = document.getElementById('hourlyPanel');
+            const isSchedule = view === 'brief' || view === 'day';
+
+            document.getElementById('briefView').classList.toggle('view-hidden', view !== 'brief');
+            document.getElementById('monthView').classList.toggle('view-hidden', view !== 'month');
+            document.getElementById('dayView').classList.toggle('view-hidden', view !== 'day');
+            document.getElementById('briefHeader').classList.toggle('view-hidden', view !== 'brief');
+            document.getElementById('monthHeader').classList.toggle('view-hidden', view !== 'month');
+            document.getElementById('dayHeader').classList.toggle('view-hidden', view !== 'day');
+            document.getElementById('appContainer').classList.toggle('brief-mode', isSchedule);
+
+            if (isSchedule) {
+                shell.classList.add('brief-layout');
+                panel.classList.remove('view-hidden');
+                const dateStr = view === 'brief' ? todayStr() : selectedDate;
+                updateSchedulePanel(dateStr);
+            } else {
+                shell.classList.remove('brief-layout');
+                panel.classList.add('view-hidden');
+                clearSchedulingMode();
+            }
+
+            const footer = document.getElementById('appFooter');
+            if (view === 'brief') {
+                footer.textContent = 'Use this brief to plan your day. Check off tasks as you complete them.';
+            } else if (view === 'month') {
+                footer.textContent = 'Tap a day to view or plan tasks. Check off items as you complete them.';
+            } else {
+                footer.textContent = 'Drag tasks onto the schedule or tap to check them off.';
+            }
+        }
+
+        function openBrief() {
+            selectedDate = null;
+            document.getElementById('briefDate').textContent = formatBriefDate();
+            updateWeatherDisplay();
+            renderBriefTodos();
+            loadUserLocation();
+            showView('brief');
+        }
+
+        function openCalendar() {
+            viewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+            renderMonthView();
+            showView('month');
+        }
+
+        function openCalendarDay(dateStr) {
+            if (dateStr === todayStr()) {
+                openBrief();
+                return;
+            }
+            openDayView(dateStr);
+        }
+
+        function openDayView(dateStr) {
+            selectedDate = dateStr;
+            document.getElementById('dayTitle').textContent = formatDayTitle(dateStr);
+            renderDayTodos();
+            showView('day');
+        }
+
+        function closeDayView() {
+            selectedDate = null;
+            showView('month');
+            renderMonthView();
+        }
+
+        function renderTodosInto(listEl, dateStr) {
+            const todos = getTodosForDate(dateStr);
+
+            if (todos.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">No tasks yet — add one below</div>';
+            } else {
+                listEl.innerHTML = todos.map((todo, index) =>
+                    renderFocusPillHtml(todo, index, {
+                        draggable: true,
+                        schedulingPick: schedulingTodoId === todo.id
+                    })
+                ).join('');
+            }
+        }
+
+        function renderBriefTodos() {
+            renderTodosInto(document.getElementById('briefTodoList'), todayStr());
+            if (currentView === 'brief') renderHourlyCalendar(todayStr());
+        }
+
+        function handleBriefTodoClick(event, id) {
+            const isTouch = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            if (isTouch) {
+                onTodoTapForSchedule(id);
+                return;
+            }
+            toggleFocus(id);
+        }
+
+        function renderDayTodos() {
+            if (!selectedDate) return;
+            renderTodosInto(document.getElementById('todoList'), selectedDate);
+            if (currentView === 'day') renderHourlyCalendar(selectedDate);
+        }
+
+        function refreshActiveTodos() {
+            if (currentView === 'brief') renderBriefTodos();
+            else if (currentView === 'day') renderDayTodos();
+        }
+
+        function getActiveDate() {
+            return currentView === 'brief' ? todayStr() : selectedDate;
+        }
+
+        function addBriefTodo() {
+            const input = document.getElementById('briefTodoInput');
             const text = input.value.trim();
-            
             if (!text) return;
-            
-            addToFocus(text);
+            addToFocus(text, todayStr());
             input.value = '';
             input.focus();
         }
-        
-        function quickAddTodo(text) {
-            addToFocus(text);
+
+        function quickAddBriefTodo(text) {
+            addToFocus(text, todayStr());
         }
-        
-        function addToFocus(text) {
+
+        function addTodo() {
+            const input = document.getElementById('newTodoInput');
+            const text = input.value.trim();
+            if (!text || !selectedDate) return;
+            addToFocus(text, selectedDate);
+            input.value = '';
+            input.focus();
+        }
+
+        function quickAddTodo(text) {
+            if (!selectedDate) return;
+            addToFocus(text, selectedDate);
+        }
+
+        function addToFocus(text, dateStr) {
+            const todos = getTodosForDate(dateStr);
             const id = 'todo-' + Date.now();
             todos.push({ id, text, completed: false });
-            renderTodos();
-            saveTodos();
+            saveTodosForDate(dateStr, todos);
+            refreshActiveTodos();
         }
-        
+
         function toggleFocus(id) {
+            const dateStr = getActiveDate();
+            const todos = getTodosForDate(dateStr);
             const todo = todos.find(t => t.id === id);
             if (todo) todo.completed = !todo.completed;
-            renderTodos();
-            saveTodos();
+            saveTodosForDate(dateStr, todos);
+            refreshActiveTodos();
         }
-        
+
         function removeFocus(id) {
-            todos = todos.filter(t => t.id !== id);
-            renderTodos();
-            saveTodos();
+            const dateStr = getActiveDate();
+            const todos = getTodosForDate(dateStr).filter(t => t.id !== id);
+            saveTodosForDate(dateStr, todos);
+            refreshActiveTodos();
         }
-        
+
         function escapeHtml(text) {
             const map = {
                 '&': '&amp;',
@@ -647,14 +3599,35 @@
             };
             return text.replace(/[&<>"']/g, m => map[m]);
         }
-        
-        // Allow Enter key to add todo
+
         document.getElementById('newTodoInput').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') addTodo();
         });
-        
-        // Load saved tasks (or start empty) when the page opens
-        loadTodos();
+
+        document.getElementById('briefTodoInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addBriefTodo();
+        });
+
+        document.getElementById('bookComboboxDropdown').addEventListener('mousedown', onComboboxOptionMouseDown);
+
+        function updateThemeToggleIcon() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('oco-theme', next);
+            updateThemeToggleIcon();
+        }
+
+        updateThemeToggleIcon();
+        updateWeatherDisplay();
+        loadAllTodos();
+        loadLibraryData();
+        openBrief();
     </script>
 </body>
 </html>
