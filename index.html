@@ -355,6 +355,7 @@
             overflow: hidden;
             align-items: flex-start;
             right: auto;
+            touch-action: none;
         }
 
         .focus-pill-resize {
@@ -365,6 +366,7 @@
             cursor: ns-resize;
             flex-shrink: 0;
             z-index: 2;
+            touch-action: none;
         }
 
         .focus-pill-resize-top {
@@ -1784,6 +1786,8 @@
                 width: 100%;
                 min-height: 380px;
                 max-height: 70vh;
+                scroll-snap-align: start;
+                scroll-margin-top: max(10px, env(safe-area-inset-top));
             }
 
             .hourly-panel-header {
@@ -1956,15 +1960,16 @@
 
             .library-shell {
                 flex-direction: column;
-                height: auto;
-                min-height: calc(100vh - 120px);
-                min-height: calc(100dvh - 120px);
-                gap: 12px;
+                height: calc(100dvh - 88px);
+                min-height: 0;
+                gap: 10px;
+                overflow: hidden;
             }
 
             .library-sidebar {
                 width: 100%;
                 max-height: none;
+                flex-shrink: 0;
             }
 
             .library-book-list {
@@ -2004,47 +2009,110 @@
             }
 
             .library-main {
-                min-height: 420px;
+                min-height: 0;
+                flex: 1;
+                overflow: hidden;
             }
 
             .library-main .content {
-                padding: 16px;
+                padding: 10px 12px 12px;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                container-type: size;
             }
 
-            .reading-icon {
-                font-size: 20px;
+            #libraryHeader {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 10px 12px;
+                text-align: left;
             }
 
-            .reading-icon-placeholder {
-                font-size: 20px;
+            #libraryHeader h1 {
+                font-size: 15px;
+                margin: 0;
+                flex-shrink: 0;
+            }
+
+            #libraryHeader .header-nav {
+                margin-top: 0;
+                gap: 8px;
+                flex: 1;
+                justify-content: flex-end;
+            }
+
+            #libraryHeader .header-nav p {
+                font-size: 13px;
+                min-width: 0;
+            }
+
+            #libraryFooter {
+                padding: 10px 12px;
+                font-size: 11px;
+            }
+
+            .library-main .weekday-row {
+                gap: 4px;
+                margin-bottom: 6px;
+                position: sticky;
+                top: 0;
+                z-index: 1;
+                background: var(--bg-card);
+                padding-bottom: 4px;
+            }
+
+            .library-main .weekday-label {
+                font-size: 11px;
+                padding: 4px 0;
+            }
+
+            .library-main .calendar-grid {
+                gap: 5px;
+            }
+
+            .library-main .calendar-day.library-day {
+                aspect-ratio: auto;
+                min-height: calc((100dvh - 260px) / 2);
+                border-radius: 10px;
+            }
+
+            @supports (height: 1cqh) {
+                .library-main .calendar-day.library-day {
+                    min-height: 47cqh;
+                }
+            }
+
+            .library-main .reading-icon {
+                font-size: 34px;
+            }
+
+            .library-main .reading-icon-placeholder {
+                font-size: 34px;
             }
 
             .library-day-num {
-                top: 4px;
-                left: 5px;
-                font-size: 11px;
+                top: 8px;
+                left: 10px;
+                font-size: 15px;
+                font-weight: 700;
             }
 
             .library-sidebar-header h2 {
                 font-size: 14px;
             }
+
+            .focus-pill-resize {
+                height: 18px;
+            }
+
+            html {
+                scroll-snap-type: y proximity;
+            }
         }
 
         @media (max-width: 480px) {
-            .weather-summary {
-                flex-direction: column;
-                gap: 14px;
-            }
-
-            .weather-divider {
-                width: 100%;
-                height: 1px;
-            }
-
-            .weather-stat {
-                width: 100%;
-            }
-
             .preset-btn {
                 flex: 1 1 100%;
             }
@@ -2378,8 +2446,9 @@
         let userLocationLabel = null;
 
         let schedulingTodoId = null;
-        let scheduleResize = null;
+        let schedulePointerDrag = null;
         let scheduleDragOffsetY = 0;
+        let schedulePointerMoved = false;
 
         let libraryBooks = [];
         let readingSessions = {};
@@ -2520,7 +2589,7 @@
             const completed = todo.completed ? ' completed' : '';
             const pick = opts.schedulingPick ? ' scheduling-pick' : '';
             const calendar = opts.context === 'calendar' ? ' focus-pill-calendar' : '';
-            const dragAttrs = opts.draggable
+            const dragAttrs = opts.draggable && opts.context !== 'calendar'
                 ? `draggable="true" ondragstart="onTodoDragStart(event, '${todo.id}')" ondragend="onTodoDragEnd(event)"`
                 : '';
             const pillId = opts.context === 'calendar' ? `cal-${todo.id}` : todo.id;
@@ -2534,13 +2603,16 @@
                 ? `<span class="schedule-badge">(${formatScheduleRange(todo)})</span>`
                 : '';
             const resizeHandles = opts.context === 'calendar'
-                ? `<div class="focus-pill-resize focus-pill-resize-top" onmousedown="startScheduleResize(event, '${todo.id}', 'top')"></div>
-                   <div class="focus-pill-resize focus-pill-resize-bottom" onmousedown="startScheduleResize(event, '${todo.id}', 'bottom')"></div>`
+                ? `<div class="focus-pill-resize focus-pill-resize-top" onpointerdown="startScheduleResize(event, '${todo.id}', 'top')"></div>
+                   <div class="focus-pill-resize focus-pill-resize-bottom" onpointerdown="startScheduleResize(event, '${todo.id}', 'bottom')"></div>`
+                : '';
+            const calendarMoveAttr = opts.context === 'calendar'
+                ? ` onpointerdown="startScheduleMove(event, '${todo.id}')"`
                 : '';
             const styleAttr = opts.style ? ` style="${opts.style}"` : '';
 
             return `
-                <div class="focus-pill${alt}${completed}${pick}${calendar}" id="${pillId}" ${dragAttrs}${styleAttr}>
+                <div class="focus-pill${alt}${completed}${pick}${calendar}" id="${pillId}" ${dragAttrs}${calendarMoveAttr}${styleAttr}>
                     <div class="focus-pill-left" ${clickHandler}>
                         <span class="focus-pill-text">${escapeHtml(todo.text)}${scheduleBadge}</span>
                     </div>
@@ -2603,33 +2675,92 @@
             const todo = getTodosForDate(dateStr).find(t => t.id === todoId);
             if (!todo) return;
 
-            scheduleResize = {
+            const target = event.currentTarget;
+            schedulePointerDrag = {
+                type: 'resize',
                 todoId,
                 edge,
+                pointerId: event.pointerId,
+                target,
                 startY: event.clientY,
                 startHour: getStartHour(todo),
-                startDuration: getDurationHours(todo)
+                startDuration: getDurationHours(todo),
+                moved: true
             };
-            document.addEventListener('mousemove', onScheduleResizeMove);
-            document.addEventListener('mouseup', onScheduleResizeEnd);
+            schedulePointerMoved = true;
+            target.setPointerCapture(event.pointerId);
+            target.addEventListener('pointermove', onSchedulePointerMove);
+            target.addEventListener('pointerup', onSchedulePointerEnd);
+            target.addEventListener('pointercancel', onSchedulePointerEnd);
         }
 
-        function onScheduleResizeMove(event) {
-            if (!scheduleResize) return;
-            const slotHeight = getSlotHeightPx();
-            const deltaHalfHours = Math.round((event.clientY - scheduleResize.startY) / slotHeight);
-            const deltaHours = deltaHalfHours * 0.5;
-            const pill = document.getElementById('cal-' + scheduleResize.todoId);
+        function startScheduleMove(event, todoId) {
+            if (event.target.closest('.focus-pill-remove') || event.target.closest('.focus-pill-resize')) return;
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+            const dateStr = getActiveDate();
+            const todo = getTodosForDate(dateStr).find(t => t.id === todoId);
+            if (!todo) return;
+
+            const pill = event.currentTarget;
+            const pillRect = pill.getBoundingClientRect();
+            schedulePointerDrag = {
+                type: 'move',
+                todoId,
+                pointerId: event.pointerId,
+                target: pill,
+                startY: event.clientY,
+                offsetY: event.clientY - pillRect.top,
+                startHour: getStartHour(todo),
+                startDuration: getDurationHours(todo),
+                moved: false
+            };
+            schedulePointerMoved = false;
+            pill.addEventListener('pointermove', onSchedulePointerMove);
+            pill.addEventListener('pointerup', onSchedulePointerEnd);
+            pill.addEventListener('pointercancel', onSchedulePointerEnd);
+        }
+
+        function onSchedulePointerMove(event) {
+            if (!schedulePointerDrag || event.pointerId !== schedulePointerDrag.pointerId) return;
+
+            if (schedulePointerDrag.type === 'move' && !schedulePointerDrag.moved) {
+                if (Math.abs(event.clientY - schedulePointerDrag.startY) < 8) return;
+                schedulePointerDrag.moved = true;
+                schedulePointerMoved = true;
+                schedulePointerDrag.target.setPointerCapture(event.pointerId);
+                schedulePointerDrag.target.classList.add('dragging');
+                document.getElementById('hourlyTrack')?.classList.add('schedule-drag-active');
+            }
+
+            if (!schedulePointerDrag.moved && schedulePointerDrag.type !== 'resize') return;
+            event.preventDefault();
+
+            const pill = document.getElementById('cal-' + schedulePointerDrag.todoId);
             if (!pill) return;
 
-            let startHour = scheduleResize.startHour;
-            let durationHours = scheduleResize.startDuration;
+            if (schedulePointerDrag.type === 'move') {
+                const track = document.getElementById('hourlyTrack');
+                if (!track) return;
+                const rect = track.getBoundingClientRect();
+                const topY = event.clientY - rect.top - schedulePointerDrag.offsetY;
+                const slot = Math.max(0, Math.min(SLOTS_PER_DAY - 1, Math.floor(topY / getSlotHeightPx())));
+                const startHour = slot * 0.5;
+                pill.style.top = hoursToTopPx(startHour) + 'px';
+                return;
+            }
 
-            if (scheduleResize.edge === 'bottom') {
-                durationHours = Math.max(0.5, Math.min(24 - startHour, scheduleResize.startDuration + deltaHours));
+            const slotHeight = getSlotHeightPx();
+            const deltaHalfHours = Math.round((event.clientY - schedulePointerDrag.startY) / slotHeight);
+            const deltaHours = deltaHalfHours * 0.5;
+            let startHour = schedulePointerDrag.startHour;
+            let durationHours = schedulePointerDrag.startDuration;
+
+            if (schedulePointerDrag.edge === 'bottom') {
+                durationHours = Math.max(0.5, Math.min(24 - startHour, schedulePointerDrag.startDuration + deltaHours));
             } else {
-                const endHour = scheduleResize.startHour + scheduleResize.startDuration;
-                startHour = Math.max(0, Math.min(endHour - 0.5, scheduleResize.startHour + deltaHours));
+                const endHour = schedulePointerDrag.startHour + schedulePointerDrag.startDuration;
+                startHour = Math.max(0, Math.min(endHour - 0.5, schedulePointerDrag.startHour + deltaHours));
                 durationHours = endHour - startHour;
             }
 
@@ -2637,27 +2768,48 @@
             pill.style.height = hoursToHeightPx(durationHours) + 'px';
         }
 
-        function onScheduleResizeEnd(event) {
-            if (!scheduleResize) return;
-            const slotHeight = getSlotHeightPx();
-            const deltaHalfHours = Math.round((event.clientY - scheduleResize.startY) / slotHeight);
-            const deltaHours = deltaHalfHours * 0.5;
+        function onSchedulePointerEnd(event) {
+            if (!schedulePointerDrag || event.pointerId !== schedulePointerDrag.pointerId) return;
 
-            let startHour = scheduleResize.startHour;
-            let durationHours = scheduleResize.startDuration;
-
-            if (scheduleResize.edge === 'bottom') {
-                durationHours = scheduleResize.startDuration + deltaHours;
-            } else {
-                const endHour = scheduleResize.startHour + scheduleResize.startDuration;
-                startHour = scheduleResize.startHour + deltaHours;
-                durationHours = endHour - startHour;
+            const drag = schedulePointerDrag;
+            const target = drag.target;
+            target.removeEventListener('pointermove', onSchedulePointerMove);
+            target.removeEventListener('pointerup', onSchedulePointerEnd);
+            target.removeEventListener('pointercancel', onSchedulePointerEnd);
+            if (target.hasPointerCapture(event.pointerId)) {
+                target.releasePointerCapture(event.pointerId);
             }
 
-            setTodoSchedule(getActiveDate(), scheduleResize.todoId, startHour, durationHours);
-            scheduleResize = null;
-            document.removeEventListener('mousemove', onScheduleResizeMove);
-            document.removeEventListener('mouseup', onScheduleResizeEnd);
+            if (drag.type === 'move' && drag.moved) {
+                const track = document.getElementById('hourlyTrack');
+                if (track) {
+                    const rect = track.getBoundingClientRect();
+                    const topY = event.clientY - rect.top - drag.offsetY;
+                    const slot = Math.max(0, Math.min(SLOTS_PER_DAY - 1, Math.floor(topY / getSlotHeightPx())));
+                    setTodoSchedule(getActiveDate(), drag.todoId, slot * 0.5, drag.startDuration);
+                }
+                target.classList.remove('dragging');
+                document.getElementById('hourlyTrack')?.classList.remove('schedule-drag-active');
+            } else if (drag.type === 'resize') {
+                const slotHeight = getSlotHeightPx();
+                const deltaHalfHours = Math.round((event.clientY - drag.startY) / slotHeight);
+                const deltaHours = deltaHalfHours * 0.5;
+                let startHour = drag.startHour;
+                let durationHours = drag.startDuration;
+
+                if (drag.edge === 'bottom') {
+                    durationHours = drag.startDuration + deltaHours;
+                } else {
+                    const endHour = drag.startHour + drag.startDuration;
+                    startHour = drag.startHour + deltaHours;
+                    durationHours = endHour - startHour;
+                }
+
+                setTodoSchedule(getActiveDate(), drag.todoId, startHour, durationHours);
+            }
+
+            schedulePointerDrag = null;
+            if (!drag.moved) schedulePointerMoved = false;
         }
 
         function renderHourlyCalendar(dateStr) {
@@ -2725,6 +2877,10 @@
 
         function handleCalendarPillClick(event, id) {
             if (event.target.closest('.focus-pill-resize')) return;
+            if (schedulePointerMoved) {
+                schedulePointerMoved = false;
+                return;
+            }
             toggleFocus(id);
         }
 
@@ -2810,6 +2966,14 @@
             clearSchedulingMode();
         }
 
+        function scrollToSchedulePanel() {
+            const panel = document.getElementById('hourlyPanel');
+            if (!panel || panel.classList.contains('view-hidden')) return;
+            requestAnimationFrame(() => {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
+
         function onTodoTapForSchedule(todoId) {
             if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
             if (schedulingTodoId === todoId) {
@@ -2818,6 +2982,7 @@
                 schedulingTodoId = todoId;
                 document.getElementById('schedulingHint').classList.remove('view-hidden');
                 refreshActiveTodos();
+                scrollToSchedulePanel();
             }
         }
 
